@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "381233071074",
+    "project_id": "gestao-simples-juliano-2-57117",
+    "storage_bucket": "gestao-simples-juliano-2-57117.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:381233071074:android:60fb41710334e933752fbb",
+        "android_client_info": {
+          "package_name": "com.example.gestao_simples"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBQlqRXE5OFnTOuDIJ9zyCtiTB3i3WhNRI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

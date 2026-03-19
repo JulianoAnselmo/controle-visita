@@ -1,0 +1,65 @@
+name: gestao_simples
+description: App para vendedores gerenciarem visitas e contatos com clientes por cidade.
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # Estado
+  flutter_riverpod: ^2.5.1
+
+  # Banco local (offline-first)
+  drift: ^2.18.0
+  sqlite3_flutter_libs: ^0.5.24
+  path_provider: ^2.1.3
+  path: ^1.9.0
+
+  # Firebase
+  firebase_core: ^3.3.0
+  firebase_auth: ^5.1.4
+  cloud_firestore: ^5.2.1
+  google_sign_in: ^6.2.2
+
+  # Notificacoes locais
+  flutter_local_notifications: ^17.2.2
+  timezone: ^0.9.4
+
+  # Conectividade (offline sync)
+  connectivity_plus: ^6.0.3
+
+  # Links externos (WhatsApp, Maps, Ligar)
+  url_launcher: ^6.3.0
+
+  # CSV
+  csv: ^6.0.0
+  file_picker: ^8.1.2
+
+  # Utilitarios
+  uuid: ^4.4.2
+  intl: ^0.20.2
+  shared_preferences: ^2.3.1
+
+  # Navegacao
+  go_router: ^14.2.7
+
+  # UI
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  drift_dev: ^2.18.0
+  build_runner: ^2.4.11
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/imagens/
