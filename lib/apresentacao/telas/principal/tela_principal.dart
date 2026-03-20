@@ -5,8 +5,7 @@ import '../../../nucleo/tema/tema_app.dart';
 import '../meu_dia/tela_meu_dia.dart';
 import '../clientes/tela_clientes.dart';
 import '../agenda_semanal/tela_agenda_semanal.dart';
-import '../configuracoes/tela_configuracoes.dart';
-import '../perfil/tela_perfil.dart';
+import '../lembretes/tela_lembretes.dart';
 
 class TelaPrincipal extends ConsumerStatefulWidget {
   const TelaPrincipal({super.key});
@@ -22,8 +21,7 @@ class _TelaPrincipalState extends ConsumerState<TelaPrincipal> {
     TelaMeuDia(),
     TelaClientes(),
     TelaAgendaSemanal(),
-    TelaConfiguracoes(),
-    TelaPerfil(),
+    TelaLembretes(),
   ];
 
   @override
@@ -59,14 +57,9 @@ class _TelaPrincipalState extends ConsumerState<TelaPrincipal> {
             label: 'Roteiro',
           ),
           NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings, color: TemaApp.primaria),
-            label: 'Config',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person, color: TemaApp.primaria),
-            label: 'Perfil',
+            icon: Icon(Icons.alarm_outlined),
+            selectedIcon: Icon(Icons.alarm, color: TemaApp.primaria),
+            label: 'Lembretes',
           ),
         ],
       ),

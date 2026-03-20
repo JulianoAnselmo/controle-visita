@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -16,7 +18,6 @@ class RepositorioClientes {
   final BancoLocal _banco;
 
   Stream<List<Cliente>> observarClientes() {
-    // Observa AMBAS as tabelas: clientes e registros
     final queryClientes = (_banco.select(_banco.clientesTable)
           ..orderBy([(t) => OrderingTerm.asc(t.nome)]))
         .watch();
@@ -24,11 +25,14 @@ class RepositorioClientes {
           ..orderBy([(t) => OrderingTerm.desc(t.dataHora)]))
         .watch();
 
-    // Combina os dois streams: qualquer mudanca em qualquer tabela re-emite
-    return queryClientes.asyncExpand((linhasClientes) {
-      return queryRegistros.map((linhasRegistros) {
-        final historicoPorCliente = <String, List<RegistroContato>>{};
+    return Stream.multi((emissor) {
+      List<ClientesTableData> linhasClientes = const [];
+      List<RegistrosTableData> linhasRegistros = const [];
 
+      void emitir() {
+        if (emissor.isClosed) return;
+
+        final historicoPorCliente = <String, List<RegistroContato>>{};
         for (final registro in linhasRegistros) {
           final item = RegistroContato(
             id: registro.id,
@@ -44,7 +48,7 @@ class RepositorioClientes {
               .add(item);
         }
 
-        return linhasClientes.map((linha) {
+        final clientes = linhasClientes.map((linha) {
           return Cliente(
             id: linha.id,
             nome: linha.nome,
@@ -59,7 +63,23 @@ class RepositorioClientes {
             historico: historicoPorCliente[linha.id] ?? [],
           );
         }).toList();
+
+        emissor.add(clientes);
+      }
+
+      final subClientes = queryClientes.listen((dados) {
+        linhasClientes = dados;
+        emitir();
       });
+      final subRegistros = queryRegistros.listen((dados) {
+        linhasRegistros = dados;
+        emitir();
+      });
+
+      emissor.onCancel = () async {
+        await subClientes.cancel();
+        await subRegistros.cancel();
+      };
     });
   }
 

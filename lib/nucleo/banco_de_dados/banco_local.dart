@@ -41,16 +41,45 @@ class RegistrosTable extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-@DriftDatabase(tables: [ClientesTable, RegistrosTable])
+class LembretesTable extends Table {
+  TextColumn get id => text()();
+  TextColumn get idCliente => text()();
+  TextColumn get titulo => text()();
+  TextColumn get descricao => text().nullable()();
+  DateTimeColumn get dataHora => dateTime()();
+  BoolColumn get concluido => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get atualizadoEm => dateTime()();
+  BoolColumn get sincronizado => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DriftDatabase(tables: [ClientesTable, RegistrosTable, LembretesTable])
 class BancoLocal extends _$BancoLocal {
   BancoLocal() : super(_abrirConexao());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 3;
 
-  Future<void> inicializar() async {
-    await customStatement('PRAGMA foreign_keys = ON');
-  }
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (migrator) async {
+          await migrator.createAll();
+          await customStatement('PRAGMA foreign_keys = ON');
+        },
+        onUpgrade: (migrator, from, to) async {
+          if (from < 2) {
+            await migrator.addColumn(clientesTable, clientesTable.ativo);
+          }
+          if (from < 3) {
+            await migrator.createTable(lembretesTable);
+          }
+        },
+        beforeOpen: (details) async {
+          await customStatement('PRAGMA foreign_keys = ON');
+        },
+      );
 }
 
 LazyDatabase _abrirConexao() {
@@ -62,7 +91,5 @@ LazyDatabase _abrirConexao() {
 }
 
 final bancoLocalProvider = Provider<BancoLocal>((ref) {
-  final banco = BancoLocal();
-  banco.inicializar();
-  return banco;
+  return BancoLocal();
 });

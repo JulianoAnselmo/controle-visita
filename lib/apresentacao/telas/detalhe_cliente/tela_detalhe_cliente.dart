@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../componentes/cabecalho_secao.dart';
 import '../../../dominio/entidades/agenda_semanal.dart';
 import '../../../dominio/entidades/cliente.dart';
+import '../../../dominio/entidades/lembrete.dart';
+import '../../../dominio/entidades/registro_contato.dart';
 import '../../../nucleo/tema/tema_app.dart';
 import '../../../provedores/provedor_agenda.dart';
 import '../../../provedores/provedor_clientes.dart';
+import '../../../provedores/provedor_lembretes.dart';
 
 class TelaDetalheCliente extends ConsumerWidget {
   const TelaDetalheCliente({
@@ -23,6 +28,7 @@ class TelaDetalheCliente extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final estado = ref.watch(provedorClientes);
+    final estadoLembretes = ref.watch(provedorLembretes);
     if (idCliente.isEmpty) {
       return _TelaNovoCliente(estado: estado);
     }
@@ -44,6 +50,16 @@ class TelaDetalheCliente extends ConsumerWidget {
         : cliente.status == StatusContato.hoje
             ? TemaApp.hojeColor
             : TemaApp.emDia;
+    final lembretesCliente = estadoLembretes.lembretes
+        .where((lembrete) => lembrete.idCliente == cliente.id)
+        .toList()
+      ..sort((a, b) => b.dataHora.compareTo(a.dataHora));
+    final lembretesPendentes =
+        lembretesCliente.where((lembrete) => !lembrete.concluido).length;
+    final ultimoContato =
+        cliente.historico.isEmpty ? null : cliente.historico.first.dataHora;
+    final proximoContatoFormatado =
+        DateFormat('dd/MM/yyyy').format(cliente.proximoContato);
 
     return Scaffold(
       appBar: AppBar(
@@ -143,152 +159,112 @@ class TelaDetalheCliente extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
 
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _InfoResumoCliente(
+                      rotulo: 'Proximo contato',
+                      valor: proximoContatoFormatado,
+                      icone: Icons.event_outlined,
+                      cor: TemaApp.primaria,
+                    ),
+                  ),
+                  Expanded(
+                    child: _InfoResumoCliente(
+                      rotulo: 'Ultimo contato',
+                      valor: ultimoContato == null
+                          ? 'Sem registro'
+                          : DateFormat('dd/MM/yyyy').format(ultimoContato),
+                      icone: Icons.history_toggle_off,
+                      cor: Colors.orange,
+                    ),
+                  ),
+                  Expanded(
+                    child: _InfoResumoCliente(
+                      rotulo: 'Lembretes',
+                      valor: '$lembretesPendentes pendente(s)',
+                      icone: Icons.alarm,
+                      cor: lembretesPendentes > 0
+                          ? TemaApp.atrasado
+                          : TemaApp.emDia,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+
           // Card dias da semana vinculados
           _CardDiasVinculados(cidade: cliente.cidade),
           const SizedBox(height: 8),
 
           // Card acoes rapidas
-          Row(
-            children: [
-              Expanded(
-                child: _BotaoAcao(
-                  icone: Icons.chat,
-                  rotulo: 'WhatsApp',
-                  cor: const Color(0xFF25D366),
-                  onTap: () => _abrirWhatsapp(cliente.whatsapp),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _BotaoAcao(
-                  icone: Icons.phone,
-                  rotulo: 'Ligar',
-                  cor: TemaApp.primaria,
-                  onTap: () =>
-                      _ligar(cliente.telefone ?? cliente.whatsapp),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _BotaoAcao(
-                  icone: Icons.map_outlined,
-                  rotulo: 'Maps',
-                  cor: Colors.orange,
-                  onTap: () => _abrirMapa(cliente.endereco),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-
-          // Historico (timeline)
-          Row(
-            children: [
-              const Text(
-                'Historico',
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
-              ),
-              const Spacer(),
-              Text(
-                '${cliente.historico.length} registros',
-                style: TextStyle(fontSize: 12, color: Colors.grey[500]),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-
-          if (cliente.historico.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 24),
-              child: Column(
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              child: Row(
                 children: [
-                  Icon(Icons.history, size: 40, color: Colors.grey[350]),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Nenhum registro ainda',
-                    style: TextStyle(color: Colors.grey[500]),
+                  Expanded(
+                    child: _BotaoAcao(
+                      icone: Icons.chat,
+                      rotulo: 'WhatsApp',
+                      cor: const Color(0xFF25D366),
+                      onTap: () => _abrirWhatsapp(cliente.whatsapp),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _BotaoAcao(
+                      icone: Icons.phone,
+                      rotulo: 'Ligar',
+                      cor: TemaApp.primaria,
+                      onTap: () =>
+                          _ligar(cliente.telefone ?? cliente.whatsapp),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _BotaoAcao(
+                      icone: Icons.map_outlined,
+                      rotulo: 'Maps',
+                      cor: Colors.orange,
+                      onTap: () => _abrirMapa(cliente.endereco),
+                    ),
                   ),
                 ],
               ),
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          _SecaoHistorico(
+            total: cliente.historico.length,
+            registros: cliente.historico,
+          ),
+
+          const SizedBox(height: 18),
+          CabecalhoSecao(
+            titulo: 'Historico de lembretes',
+            total: lembretesCliente.length,
+            cor: TemaApp.secundaria,
+          ),
+          const SizedBox(height: 8),
+          if (lembretesCliente.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 18),
+              child: Center(
+                child: Text(
+                  'Nenhum lembrete para este cliente',
+                  style: TextStyle(color: Colors.grey[500]),
+                ),
+              ),
             )
           else
-            ...cliente.historico.asMap().entries.map((entry) {
-              final index = entry.key;
-              final registro = entry.value;
-              final ultimo = index == cliente.historico.length - 1;
-
-              return IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Linha vertical + bolinha
-                    SizedBox(
-                      width: 28,
-                      child: Column(
-                        children: [
-                          Container(
-                            width: 10,
-                            height: 10,
-                            margin: const EdgeInsets.only(top: 6),
-                            decoration: BoxDecoration(
-                              color: index == 0
-                                  ? TemaApp.primaria
-                                  : Colors.grey[400],
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          if (!ultimo)
-                            Expanded(
-                              child: Container(
-                                width: 2,
-                                color: Colors.grey[300],
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                    // Conteudo
-                    Expanded(
-                      child: Container(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(10),
-                          border:
-                              Border.all(color: Colors.grey.withOpacity(0.15)),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              registro.descricao,
-                              style: const TextStyle(
-                                  fontWeight: FontWeight.w600, fontSize: 13),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              registro.dataFormatada,
-                              style: TextStyle(
-                                  fontSize: 11, color: Colors.grey[500]),
-                            ),
-                            if (registro.observacao != null &&
-                                registro.observacao!.isNotEmpty) ...[
-                              const SizedBox(height: 4),
-                              Text(
-                                registro.observacao!,
-                                style: TextStyle(
-                                    fontSize: 12, color: Colors.grey[600]),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }),
+            ...lembretesCliente.map(_ItemHistoricoLembrete.new),
 
           const SizedBox(height: 80),
         ],
@@ -353,6 +329,241 @@ class TelaDetalheCliente extends ConsumerWidget {
   }
 }
 
+class _ItemHistoricoLembrete extends StatelessWidget {
+  const _ItemHistoricoLembrete(this.lembrete);
+
+  final Lembrete lembrete;
+
+  @override
+  Widget build(BuildContext context) {
+    final data = DateFormat('dd/MM/yyyy HH:mm').format(lembrete.dataHora);
+    final statusCor = lembrete.concluido
+        ? Colors.green[700]!
+        : lembrete.estaNoPassado
+            ? TemaApp.atrasado
+            : TemaApp.primaria;
+    final statusTexto = lembrete.concluido
+        ? 'Concluido'
+        : lembrete.estaNoPassado
+            ? 'Atrasado'
+            : 'Pendente';
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      child: ListTile(
+        leading: Icon(
+          lembrete.concluido ? Icons.check_circle : Icons.alarm,
+          color: statusCor,
+        ),
+        title: Text(
+          lembrete.titulo,
+          style: TextStyle(
+            decoration:
+                lembrete.concluido ? TextDecoration.lineThrough : null,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(data),
+            if (lembrete.descricao != null && lembrete.descricao!.isNotEmpty)
+              Text(lembrete.descricao!),
+          ],
+        ),
+        trailing: Text(
+          statusTexto,
+          style: TextStyle(color: statusCor, fontWeight: FontWeight.w700),
+        ),
+      ),
+    );
+  }
+}
+
+class _SecaoHistorico extends StatelessWidget {
+  const _SecaoHistorico({required this.total, required this.registros});
+
+  final int total;
+  final List<RegistroContato> registros;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Text(
+              'Historico',
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+            ),
+            const Spacer(),
+            Text(
+              '$total registros',
+              style: TextStyle(fontSize: 12, color: Colors.grey[500]),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        if (registros.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 24),
+            child: Column(
+              children: [
+                Icon(Icons.history, size: 40, color: Colors.grey[350]),
+                const SizedBox(height: 8),
+                Text(
+                  'Nenhum registro ainda',
+                  style: TextStyle(color: Colors.grey[500]),
+                ),
+              ],
+            ),
+          )
+        else
+          ...registros.map(
+            (registro) => _ItemRegistro(registro: registro),
+          ),
+      ],
+    );
+  }
+}
+
+class _ItemRegistro extends StatelessWidget {
+  const _ItemRegistro({required this.registro});
+
+  final RegistroContato registro;
+
+  @override
+  Widget build(BuildContext context) {
+    final corResultado = switch (registro.resultado) {
+      ResultadoContato.atendeu => TemaApp.emDia,
+      ResultadoContato.naoRespondeu => Colors.grey[600]!,
+      ResultadoContato.remarcar => TemaApp.hojeColor,
+      ResultadoContato.semInteresse => TemaApp.atrasado,
+    };
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      child: ListTile(
+        leading: Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: corResultado.withOpacity(0.12),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(_iconeResultado(registro.resultado),
+              color: corResultado, size: 18),
+        ),
+        title: Text(
+          registro.descricao,
+          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+        ),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              registro.dataFormatada,
+              style: TextStyle(fontSize: 11, color: Colors.grey[500]),
+            ),
+            if (registro.observacao != null && registro.observacao!.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  registro.observacao!,
+                  style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                ),
+              ),
+          ],
+        ),
+        trailing: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            color: corResultado.withOpacity(0.12),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Text(
+            _rotuloResultado(registro.resultado),
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: corResultado,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  IconData _iconeResultado(ResultadoContato resultado) {
+    return switch (resultado) {
+      ResultadoContato.atendeu => Icons.check_circle,
+      ResultadoContato.naoRespondeu => Icons.phone_missed,
+      ResultadoContato.remarcar => Icons.schedule,
+      ResultadoContato.semInteresse => Icons.block,
+    };
+  }
+
+  String _rotuloResultado(ResultadoContato resultado) {
+    return switch (resultado) {
+      ResultadoContato.atendeu => 'Atendido',
+      ResultadoContato.naoRespondeu => 'Nao respondeu',
+      ResultadoContato.remarcar => 'Remarcar',
+      ResultadoContato.semInteresse => 'Sem interesse',
+    };
+  }
+}
+
+class _InfoResumoCliente extends StatelessWidget {
+  const _InfoResumoCliente({
+    required this.rotulo,
+    required this.valor,
+    required this.icone,
+    required this.cor,
+  });
+
+  final String rotulo;
+  final String valor;
+  final IconData icone;
+  final Color cor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icone, size: 14, color: cor),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(
+                  rotulo,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: Colors.grey[600],
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            valor,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 // --- Botao de acao quadrado ---
 class _BotaoAcao extends StatelessWidget {
   const _BotaoAcao({
@@ -376,7 +587,7 @@ class _BotaoAcao extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(14),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16),
+          padding: const EdgeInsets.symmetric(vertical: 14),
           child: Column(
             children: [
               Icon(icone, color: cor, size: 26),

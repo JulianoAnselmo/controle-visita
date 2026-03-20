@@ -30,6 +30,63 @@ class ServicoNotificacao {
     _inicializado = true;
   }
 
+  Future<void> solicitarPermissoes() async {
+    if (!_inicializado) await inicializar();
+
+    final android = _plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    await android?.requestNotificationsPermission();
+    try {
+      await android?.requestExactAlarmsPermission();
+    } catch (_) {
+      // Alguns dispositivos/API nao suportam essa chamada.
+    }
+  }
+
+  int _idNotificacaoParaLembrete(String idLembrete) {
+    var hash = 17;
+    for (final code in idLembrete.codeUnits) {
+      hash = ((hash * 31) + code) & 0x7fffffff;
+    }
+    return hash == 0 ? 1 : hash;
+  }
+
+  Future<void> agendarLembrete({
+    required String idLembrete,
+    required String titulo,
+    required String corpo,
+    required DateTime dataHora,
+  }) async {
+    if (!_inicializado) await inicializar();
+
+    final quando = tz.TZDateTime.from(dataHora, tz.local);
+    if (quando.isBefore(tz.TZDateTime.now(tz.local))) return;
+
+    await _plugin.zonedSchedule(
+      _idNotificacaoParaLembrete(idLembrete),
+      titulo,
+      corpo,
+      quando,
+      const NotificationDetails(
+        android: AndroidNotificationDetails(
+          'lembretes_clientes',
+          'Lembretes de clientes',
+          channelDescription: 'Lembretes vinculados aos clientes',
+          importance: Importance.max,
+          priority: Priority.high,
+        ),
+      ),
+      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      uiLocalNotificationDateInterpretation:
+          UILocalNotificationDateInterpretation.absoluteTime,
+    );
+  }
+
+  Future<void> cancelarLembretePorId(String idLembrete) async {
+    if (!_inicializado) await inicializar();
+    await _plugin.cancel(_idNotificacaoParaLembrete(idLembrete));
+  }
+
   Future<void> agendarNotificacaoDiaria({
     required int atrasados,
     required int hoje,

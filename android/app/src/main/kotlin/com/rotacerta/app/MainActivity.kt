@@ -1,4 +1,4 @@
-package com.example.gestao_simples
+package com.rotacerta.app
 
 import io.flutter.embedding.android.FlutterActivity
 

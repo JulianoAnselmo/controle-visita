@@ -11,7 +11,7 @@ import 'nucleo/servicos/servico_preferencias.dart';
 import 'nucleo/servicos/servico_sincronizacao.dart';
 import 'nucleo/tema/tema_app.dart';
 import 'provedores/provedor_autenticacao.dart';
-import 'provedores/provedor_clientes.dart';
+import 'provedores/provedor_lembretes.dart';
 
 /// Provider que inicializa Firebase + SharedPreferences
 final inicializacaoProvider = FutureProvider<bool>((ref) async {
@@ -33,6 +33,7 @@ final inicializacaoProvider = FutureProvider<bool>((ref) async {
   // Notificacoes locais
   final notificacao = ref.read(servicoNotificacaoProvider);
   await notificacao.inicializar();
+  await notificacao.solicitarPermissoes();
 
   return true;
 });
@@ -82,6 +83,7 @@ class _AppCarregado extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final roteador = ref.watch(roteadorProvider);
+    ref.watch(provedorLembretes);
 
     // Sincronizar ao logar
     ref.listen<EstadoAutenticacao>(provedorAutenticacao, (anterior, atual) {
@@ -99,7 +101,7 @@ class _AppCarregado extends ConsumerWidget {
     });
 
     return MaterialApp.router(
-      title: 'Gestao Simples',
+      title: 'RotaCerta',
       debugShowCheckedModeBanner: false,
       theme: TemaApp.claro,
       routerConfig: roteador,

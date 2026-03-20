@@ -116,10 +116,10 @@ class _TelaLoginState extends ConsumerState<TelaLogin> {
             ),
             child: const Column(
               children: [
-                Icon(Icons.storefront_outlined, size: 56, color: Colors.white),
+                Image(image: AssetImage('assets/imagens/logo_rotacerta.png'), height: 88),
                 SizedBox(height: 12),
                 Text(
-                  'Gestao Simples',
+                  'RotaCerta',
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 26,

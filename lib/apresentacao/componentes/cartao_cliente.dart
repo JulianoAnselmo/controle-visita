@@ -34,9 +34,21 @@ class CartaoCliente extends StatelessWidget {
             : TemaApp.emDia;
 
     final jaAtendido = atendidoOverride ?? cliente.atendidoHoje;
+    final ultimoContato =
+        cliente.historico.isEmpty ? null : cliente.historico.first;
+    final statusTexto = jaAtendido
+        ? 'Concluido'
+        : cliente.tentativaNaData(DateTime.now())
+            ? 'Tentativa'
+            : cliente.statusRotulo;
+    final corStatus = jaAtendido
+        ? TemaApp.emDia
+        : cliente.tentativaNaData(DateTime.now())
+            ? Colors.orange
+            : cor;
 
     final conteudo = Card(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       elevation: jaAtendido ? 0 : 1,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
@@ -49,7 +61,7 @@ class CartaoCliente extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(14),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(
             children: [
               // Icone circular
@@ -68,7 +80,7 @@ class CartaoCliente extends StatelessWidget {
                   size: 22,
                 ),
               ),
-              const SizedBox(width: 12),
+               const SizedBox(width: 12),
 
               // Nome + cidade + tipo marcado
               Expanded(
@@ -78,17 +90,68 @@ class CartaoCliente extends StatelessWidget {
                     Text(
                       cliente.nome,
                       style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 16,
                         color: jaAtendido ? Colors.grey[500] : Colors.grey[850],
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
-                      jaAtendido
-                          ? '${cliente.cidade} - ${_tipoDoUltimoRegistro()}'
-                          : cliente.cidade,
-                      style: TextStyle(fontSize: 12, color: Colors.grey[500]),
+                    Row(
+                      children: [
+                        Text(
+                          cliente.cidade,
+                          style:
+                              TextStyle(fontSize: 12, color: Colors.grey[600]),
+                        ),
+                        if (ultimoContato != null) ...[
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: Colors.grey.withOpacity(0.12),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              _tipoDoUltimoRegistro(),
+                              style: TextStyle(
+                                fontSize: 10,
+                                color: Colors.grey[700],
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: corStatus.withOpacity(0.12),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            statusTexto,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: corStatus,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Proximo: ${_dataCurta(cliente.proximoContato)}',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Colors.grey[600],
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -103,10 +166,7 @@ class CartaoCliente extends StatelessWidget {
                   cor: cor,
                 )
               else
-                _ChipStatus(
-                  texto: jaAtendido ? 'Feito' : cliente.statusRotulo,
-                  cor: jaAtendido ? TemaApp.emDia : cor,
-                ),
+                const SizedBox(width: 4),
             ],
           ),
         ),
@@ -269,6 +329,12 @@ class CartaoCliente extends StatelessWidget {
     };
   }
 
+  String _dataCurta(DateTime data) {
+    final dia = data.day.toString().padLeft(2, '0');
+    final mes = data.month.toString().padLeft(2, '0');
+    return '$dia/$mes';
+  }
+
   IconData _iconeAtendimento() {
     switch (cliente.tipoAtendimento) {
       case TipoAtendimento.presencial:
@@ -342,28 +408,6 @@ class _BotaoDesfazer extends StatelessWidget {
   }
 }
 
-// --- Chip de status ---
-class _ChipStatus extends StatelessWidget {
-  const _ChipStatus({required this.texto, required this.cor});
-
-  final String texto;
-  final Color cor;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: cor.withOpacity(0.08),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Text(
-        texto,
-        style: TextStyle(color: cor, fontWeight: FontWeight.w600, fontSize: 11),
-      ),
-    );
-  }
-}
 
 // --- Opcao do bottom sheet ---
 class _OpcaoBottomSheet extends StatelessWidget {

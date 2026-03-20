@@ -96,7 +96,7 @@ class _TelaCidadesState extends ConsumerState<TelaCidades> {
                     itemCount: cidades.length,
                     itemBuilder: (context, index) {
                       final cidade = cidades[index];
-                      final clientesDaCidade = estado.clientesFiltrados
+                      final clientesDaCidade = estado.clientes
                           .where((c) =>
                               c.cidade.toLowerCase() ==
                               cidade.toLowerCase())

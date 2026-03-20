@@ -8,9 +8,9 @@
     {
       "client_info": {
         "mobilesdk_app_id": "1:381233071074:android:60fb41710334e933752fbb",
-        "android_client_info": {
-          "package_name": "com.example.gestao_simples"
-        }
+          "android_client_info": {
+            "package_name": "com.rotacerta.app"
+          }
       },
       "oauth_client": [],
       "api_key": [

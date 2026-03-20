@@ -1103,17 +1103,458 @@ class RegistrosTableCompanion extends UpdateCompanion<RegistrosTableData> {
   }
 }
 
+class $LembretesTableTable extends LembretesTable
+    with TableInfo<$LembretesTableTable, LembretesTableData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LembretesTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _idClienteMeta =
+      const VerificationMeta('idCliente');
+  @override
+  late final GeneratedColumn<String> idCliente = GeneratedColumn<String>(
+      'id_cliente', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _tituloMeta = const VerificationMeta('titulo');
+  @override
+  late final GeneratedColumn<String> titulo = GeneratedColumn<String>(
+      'titulo', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _descricaoMeta =
+      const VerificationMeta('descricao');
+  @override
+  late final GeneratedColumn<String> descricao = GeneratedColumn<String>(
+      'descricao', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _dataHoraMeta =
+      const VerificationMeta('dataHora');
+  @override
+  late final GeneratedColumn<DateTime> dataHora = GeneratedColumn<DateTime>(
+      'data_hora', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _concluidoMeta =
+      const VerificationMeta('concluido');
+  @override
+  late final GeneratedColumn<bool> concluido = GeneratedColumn<bool>(
+      'concluido', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("concluido" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  static const VerificationMeta _atualizadoEmMeta =
+      const VerificationMeta('atualizadoEm');
+  @override
+  late final GeneratedColumn<DateTime> atualizadoEm = GeneratedColumn<DateTime>(
+      'atualizado_em', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _sincronizadoMeta =
+      const VerificationMeta('sincronizado');
+  @override
+  late final GeneratedColumn<bool> sincronizado = GeneratedColumn<bool>(
+      'sincronizado', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("sincronizado" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        idCliente,
+        titulo,
+        descricao,
+        dataHora,
+        concluido,
+        atualizadoEm,
+        sincronizado
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'lembretes_table';
+  @override
+  VerificationContext validateIntegrity(Insertable<LembretesTableData> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('id_cliente')) {
+      context.handle(_idClienteMeta,
+          idCliente.isAcceptableOrUnknown(data['id_cliente']!, _idClienteMeta));
+    } else if (isInserting) {
+      context.missing(_idClienteMeta);
+    }
+    if (data.containsKey('titulo')) {
+      context.handle(_tituloMeta,
+          titulo.isAcceptableOrUnknown(data['titulo']!, _tituloMeta));
+    } else if (isInserting) {
+      context.missing(_tituloMeta);
+    }
+    if (data.containsKey('descricao')) {
+      context.handle(_descricaoMeta,
+          descricao.isAcceptableOrUnknown(data['descricao']!, _descricaoMeta));
+    }
+    if (data.containsKey('data_hora')) {
+      context.handle(_dataHoraMeta,
+          dataHora.isAcceptableOrUnknown(data['data_hora']!, _dataHoraMeta));
+    } else if (isInserting) {
+      context.missing(_dataHoraMeta);
+    }
+    if (data.containsKey('concluido')) {
+      context.handle(_concluidoMeta,
+          concluido.isAcceptableOrUnknown(data['concluido']!, _concluidoMeta));
+    }
+    if (data.containsKey('atualizado_em')) {
+      context.handle(
+          _atualizadoEmMeta,
+          atualizadoEm.isAcceptableOrUnknown(
+              data['atualizado_em']!, _atualizadoEmMeta));
+    } else if (isInserting) {
+      context.missing(_atualizadoEmMeta);
+    }
+    if (data.containsKey('sincronizado')) {
+      context.handle(
+          _sincronizadoMeta,
+          sincronizado.isAcceptableOrUnknown(
+              data['sincronizado']!, _sincronizadoMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LembretesTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LembretesTableData(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      idCliente: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id_cliente'])!,
+      titulo: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}titulo'])!,
+      descricao: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}descricao']),
+      dataHora: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}data_hora'])!,
+      concluido: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}concluido'])!,
+      atualizadoEm: attachedDatabase.typeMapping.read(
+          DriftSqlType.dateTime, data['${effectivePrefix}atualizado_em'])!,
+      sincronizado: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}sincronizado'])!,
+    );
+  }
+
+  @override
+  $LembretesTableTable createAlias(String alias) {
+    return $LembretesTableTable(attachedDatabase, alias);
+  }
+}
+
+class LembretesTableData extends DataClass
+    implements Insertable<LembretesTableData> {
+  final String id;
+  final String idCliente;
+  final String titulo;
+  final String? descricao;
+  final DateTime dataHora;
+  final bool concluido;
+  final DateTime atualizadoEm;
+  final bool sincronizado;
+  const LembretesTableData(
+      {required this.id,
+      required this.idCliente,
+      required this.titulo,
+      this.descricao,
+      required this.dataHora,
+      required this.concluido,
+      required this.atualizadoEm,
+      required this.sincronizado});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['id_cliente'] = Variable<String>(idCliente);
+    map['titulo'] = Variable<String>(titulo);
+    if (!nullToAbsent || descricao != null) {
+      map['descricao'] = Variable<String>(descricao);
+    }
+    map['data_hora'] = Variable<DateTime>(dataHora);
+    map['concluido'] = Variable<bool>(concluido);
+    map['atualizado_em'] = Variable<DateTime>(atualizadoEm);
+    map['sincronizado'] = Variable<bool>(sincronizado);
+    return map;
+  }
+
+  LembretesTableCompanion toCompanion(bool nullToAbsent) {
+    return LembretesTableCompanion(
+      id: Value(id),
+      idCliente: Value(idCliente),
+      titulo: Value(titulo),
+      descricao: descricao == null && nullToAbsent
+          ? const Value.absent()
+          : Value(descricao),
+      dataHora: Value(dataHora),
+      concluido: Value(concluido),
+      atualizadoEm: Value(atualizadoEm),
+      sincronizado: Value(sincronizado),
+    );
+  }
+
+  factory LembretesTableData.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LembretesTableData(
+      id: serializer.fromJson<String>(json['id']),
+      idCliente: serializer.fromJson<String>(json['idCliente']),
+      titulo: serializer.fromJson<String>(json['titulo']),
+      descricao: serializer.fromJson<String?>(json['descricao']),
+      dataHora: serializer.fromJson<DateTime>(json['dataHora']),
+      concluido: serializer.fromJson<bool>(json['concluido']),
+      atualizadoEm: serializer.fromJson<DateTime>(json['atualizadoEm']),
+      sincronizado: serializer.fromJson<bool>(json['sincronizado']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'idCliente': serializer.toJson<String>(idCliente),
+      'titulo': serializer.toJson<String>(titulo),
+      'descricao': serializer.toJson<String?>(descricao),
+      'dataHora': serializer.toJson<DateTime>(dataHora),
+      'concluido': serializer.toJson<bool>(concluido),
+      'atualizadoEm': serializer.toJson<DateTime>(atualizadoEm),
+      'sincronizado': serializer.toJson<bool>(sincronizado),
+    };
+  }
+
+  LembretesTableData copyWith(
+          {String? id,
+          String? idCliente,
+          String? titulo,
+          Value<String?> descricao = const Value.absent(),
+          DateTime? dataHora,
+          bool? concluido,
+          DateTime? atualizadoEm,
+          bool? sincronizado}) =>
+      LembretesTableData(
+        id: id ?? this.id,
+        idCliente: idCliente ?? this.idCliente,
+        titulo: titulo ?? this.titulo,
+        descricao: descricao.present ? descricao.value : this.descricao,
+        dataHora: dataHora ?? this.dataHora,
+        concluido: concluido ?? this.concluido,
+        atualizadoEm: atualizadoEm ?? this.atualizadoEm,
+        sincronizado: sincronizado ?? this.sincronizado,
+      );
+  LembretesTableData copyWithCompanion(LembretesTableCompanion data) {
+    return LembretesTableData(
+      id: data.id.present ? data.id.value : this.id,
+      idCliente: data.idCliente.present ? data.idCliente.value : this.idCliente,
+      titulo: data.titulo.present ? data.titulo.value : this.titulo,
+      descricao: data.descricao.present ? data.descricao.value : this.descricao,
+      dataHora: data.dataHora.present ? data.dataHora.value : this.dataHora,
+      concluido: data.concluido.present ? data.concluido.value : this.concluido,
+      atualizadoEm: data.atualizadoEm.present
+          ? data.atualizadoEm.value
+          : this.atualizadoEm,
+      sincronizado: data.sincronizado.present
+          ? data.sincronizado.value
+          : this.sincronizado,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LembretesTableData(')
+          ..write('id: $id, ')
+          ..write('idCliente: $idCliente, ')
+          ..write('titulo: $titulo, ')
+          ..write('descricao: $descricao, ')
+          ..write('dataHora: $dataHora, ')
+          ..write('concluido: $concluido, ')
+          ..write('atualizadoEm: $atualizadoEm, ')
+          ..write('sincronizado: $sincronizado')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, idCliente, titulo, descricao, dataHora,
+      concluido, atualizadoEm, sincronizado);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LembretesTableData &&
+          other.id == this.id &&
+          other.idCliente == this.idCliente &&
+          other.titulo == this.titulo &&
+          other.descricao == this.descricao &&
+          other.dataHora == this.dataHora &&
+          other.concluido == this.concluido &&
+          other.atualizadoEm == this.atualizadoEm &&
+          other.sincronizado == this.sincronizado);
+}
+
+class LembretesTableCompanion extends UpdateCompanion<LembretesTableData> {
+  final Value<String> id;
+  final Value<String> idCliente;
+  final Value<String> titulo;
+  final Value<String?> descricao;
+  final Value<DateTime> dataHora;
+  final Value<bool> concluido;
+  final Value<DateTime> atualizadoEm;
+  final Value<bool> sincronizado;
+  final Value<int> rowid;
+  const LembretesTableCompanion({
+    this.id = const Value.absent(),
+    this.idCliente = const Value.absent(),
+    this.titulo = const Value.absent(),
+    this.descricao = const Value.absent(),
+    this.dataHora = const Value.absent(),
+    this.concluido = const Value.absent(),
+    this.atualizadoEm = const Value.absent(),
+    this.sincronizado = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LembretesTableCompanion.insert({
+    required String id,
+    required String idCliente,
+    required String titulo,
+    this.descricao = const Value.absent(),
+    required DateTime dataHora,
+    this.concluido = const Value.absent(),
+    required DateTime atualizadoEm,
+    this.sincronizado = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        idCliente = Value(idCliente),
+        titulo = Value(titulo),
+        dataHora = Value(dataHora),
+        atualizadoEm = Value(atualizadoEm);
+  static Insertable<LembretesTableData> custom({
+    Expression<String>? id,
+    Expression<String>? idCliente,
+    Expression<String>? titulo,
+    Expression<String>? descricao,
+    Expression<DateTime>? dataHora,
+    Expression<bool>? concluido,
+    Expression<DateTime>? atualizadoEm,
+    Expression<bool>? sincronizado,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (idCliente != null) 'id_cliente': idCliente,
+      if (titulo != null) 'titulo': titulo,
+      if (descricao != null) 'descricao': descricao,
+      if (dataHora != null) 'data_hora': dataHora,
+      if (concluido != null) 'concluido': concluido,
+      if (atualizadoEm != null) 'atualizado_em': atualizadoEm,
+      if (sincronizado != null) 'sincronizado': sincronizado,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LembretesTableCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? idCliente,
+      Value<String>? titulo,
+      Value<String?>? descricao,
+      Value<DateTime>? dataHora,
+      Value<bool>? concluido,
+      Value<DateTime>? atualizadoEm,
+      Value<bool>? sincronizado,
+      Value<int>? rowid}) {
+    return LembretesTableCompanion(
+      id: id ?? this.id,
+      idCliente: idCliente ?? this.idCliente,
+      titulo: titulo ?? this.titulo,
+      descricao: descricao ?? this.descricao,
+      dataHora: dataHora ?? this.dataHora,
+      concluido: concluido ?? this.concluido,
+      atualizadoEm: atualizadoEm ?? this.atualizadoEm,
+      sincronizado: sincronizado ?? this.sincronizado,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (idCliente.present) {
+      map['id_cliente'] = Variable<String>(idCliente.value);
+    }
+    if (titulo.present) {
+      map['titulo'] = Variable<String>(titulo.value);
+    }
+    if (descricao.present) {
+      map['descricao'] = Variable<String>(descricao.value);
+    }
+    if (dataHora.present) {
+      map['data_hora'] = Variable<DateTime>(dataHora.value);
+    }
+    if (concluido.present) {
+      map['concluido'] = Variable<bool>(concluido.value);
+    }
+    if (atualizadoEm.present) {
+      map['atualizado_em'] = Variable<DateTime>(atualizadoEm.value);
+    }
+    if (sincronizado.present) {
+      map['sincronizado'] = Variable<bool>(sincronizado.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LembretesTableCompanion(')
+          ..write('id: $id, ')
+          ..write('idCliente: $idCliente, ')
+          ..write('titulo: $titulo, ')
+          ..write('descricao: $descricao, ')
+          ..write('dataHora: $dataHora, ')
+          ..write('concluido: $concluido, ')
+          ..write('atualizadoEm: $atualizadoEm, ')
+          ..write('sincronizado: $sincronizado, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$BancoLocal extends GeneratedDatabase {
   _$BancoLocal(QueryExecutor e) : super(e);
   $BancoLocalManager get managers => $BancoLocalManager(this);
   late final $ClientesTableTable clientesTable = $ClientesTableTable(this);
   late final $RegistrosTableTable registrosTable = $RegistrosTableTable(this);
+  late final $LembretesTableTable lembretesTable = $LembretesTableTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities =>
-      [clientesTable, registrosTable];
+      [clientesTable, registrosTable, lembretesTable];
 }
 
 typedef $$ClientesTableTableCreateCompanionBuilder = ClientesTableCompanion
@@ -1639,6 +2080,226 @@ typedef $$RegistrosTableTableProcessedTableManager = ProcessedTableManager<
     ),
     RegistrosTableData,
     PrefetchHooks Function()>;
+typedef $$LembretesTableTableCreateCompanionBuilder = LembretesTableCompanion
+    Function({
+  required String id,
+  required String idCliente,
+  required String titulo,
+  Value<String?> descricao,
+  required DateTime dataHora,
+  Value<bool> concluido,
+  required DateTime atualizadoEm,
+  Value<bool> sincronizado,
+  Value<int> rowid,
+});
+typedef $$LembretesTableTableUpdateCompanionBuilder = LembretesTableCompanion
+    Function({
+  Value<String> id,
+  Value<String> idCliente,
+  Value<String> titulo,
+  Value<String?> descricao,
+  Value<DateTime> dataHora,
+  Value<bool> concluido,
+  Value<DateTime> atualizadoEm,
+  Value<bool> sincronizado,
+  Value<int> rowid,
+});
+
+class $$LembretesTableTableFilterComposer
+    extends Composer<_$BancoLocal, $LembretesTableTable> {
+  $$LembretesTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get idCliente => $composableBuilder(
+      column: $table.idCliente, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get titulo => $composableBuilder(
+      column: $table.titulo, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get descricao => $composableBuilder(
+      column: $table.descricao, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get dataHora => $composableBuilder(
+      column: $table.dataHora, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get concluido => $composableBuilder(
+      column: $table.concluido, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get atualizadoEm => $composableBuilder(
+      column: $table.atualizadoEm, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get sincronizado => $composableBuilder(
+      column: $table.sincronizado, builder: (column) => ColumnFilters(column));
+}
+
+class $$LembretesTableTableOrderingComposer
+    extends Composer<_$BancoLocal, $LembretesTableTable> {
+  $$LembretesTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get idCliente => $composableBuilder(
+      column: $table.idCliente, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get titulo => $composableBuilder(
+      column: $table.titulo, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get descricao => $composableBuilder(
+      column: $table.descricao, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get dataHora => $composableBuilder(
+      column: $table.dataHora, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get concluido => $composableBuilder(
+      column: $table.concluido, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get atualizadoEm => $composableBuilder(
+      column: $table.atualizadoEm,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get sincronizado => $composableBuilder(
+      column: $table.sincronizado,
+      builder: (column) => ColumnOrderings(column));
+}
+
+class $$LembretesTableTableAnnotationComposer
+    extends Composer<_$BancoLocal, $LembretesTableTable> {
+  $$LembretesTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get idCliente =>
+      $composableBuilder(column: $table.idCliente, builder: (column) => column);
+
+  GeneratedColumn<String> get titulo =>
+      $composableBuilder(column: $table.titulo, builder: (column) => column);
+
+  GeneratedColumn<String> get descricao =>
+      $composableBuilder(column: $table.descricao, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get dataHora =>
+      $composableBuilder(column: $table.dataHora, builder: (column) => column);
+
+  GeneratedColumn<bool> get concluido =>
+      $composableBuilder(column: $table.concluido, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get atualizadoEm => $composableBuilder(
+      column: $table.atualizadoEm, builder: (column) => column);
+
+  GeneratedColumn<bool> get sincronizado => $composableBuilder(
+      column: $table.sincronizado, builder: (column) => column);
+}
+
+class $$LembretesTableTableTableManager extends RootTableManager<
+    _$BancoLocal,
+    $LembretesTableTable,
+    LembretesTableData,
+    $$LembretesTableTableFilterComposer,
+    $$LembretesTableTableOrderingComposer,
+    $$LembretesTableTableAnnotationComposer,
+    $$LembretesTableTableCreateCompanionBuilder,
+    $$LembretesTableTableUpdateCompanionBuilder,
+    (
+      LembretesTableData,
+      BaseReferences<_$BancoLocal, $LembretesTableTable, LembretesTableData>
+    ),
+    LembretesTableData,
+    PrefetchHooks Function()> {
+  $$LembretesTableTableTableManager(_$BancoLocal db, $LembretesTableTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LembretesTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LembretesTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LembretesTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> idCliente = const Value.absent(),
+            Value<String> titulo = const Value.absent(),
+            Value<String?> descricao = const Value.absent(),
+            Value<DateTime> dataHora = const Value.absent(),
+            Value<bool> concluido = const Value.absent(),
+            Value<DateTime> atualizadoEm = const Value.absent(),
+            Value<bool> sincronizado = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              LembretesTableCompanion(
+            id: id,
+            idCliente: idCliente,
+            titulo: titulo,
+            descricao: descricao,
+            dataHora: dataHora,
+            concluido: concluido,
+            atualizadoEm: atualizadoEm,
+            sincronizado: sincronizado,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String idCliente,
+            required String titulo,
+            Value<String?> descricao = const Value.absent(),
+            required DateTime dataHora,
+            Value<bool> concluido = const Value.absent(),
+            required DateTime atualizadoEm,
+            Value<bool> sincronizado = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              LembretesTableCompanion.insert(
+            id: id,
+            idCliente: idCliente,
+            titulo: titulo,
+            descricao: descricao,
+            dataHora: dataHora,
+            concluido: concluido,
+            atualizadoEm: atualizadoEm,
+            sincronizado: sincronizado,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$LembretesTableTableProcessedTableManager = ProcessedTableManager<
+    _$BancoLocal,
+    $LembretesTableTable,
+    LembretesTableData,
+    $$LembretesTableTableFilterComposer,
+    $$LembretesTableTableOrderingComposer,
+    $$LembretesTableTableAnnotationComposer,
+    $$LembretesTableTableCreateCompanionBuilder,
+    $$LembretesTableTableUpdateCompanionBuilder,
+    (
+      LembretesTableData,
+      BaseReferences<_$BancoLocal, $LembretesTableTable, LembretesTableData>
+    ),
+    LembretesTableData,
+    PrefetchHooks Function()>;
 
 class $BancoLocalManager {
   final _$BancoLocal _db;
@@ -1647,4 +2308,6 @@ class $BancoLocalManager {
       $$ClientesTableTableTableManager(_db, _db.clientesTable);
   $$RegistrosTableTableTableManager get registrosTable =>
       $$RegistrosTableTableTableManager(_db, _db.registrosTable);
+  $$LembretesTableTableTableManager get lembretesTable =>
+      $$LembretesTableTableTableManager(_db, _db.lembretesTable);
 }

@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../apresentacao/telas/cidades/tela_cidades.dart';
+import '../apresentacao/telas/configuracoes/tela_configuracoes.dart';
 import '../apresentacao/telas/detalhe_cliente/tela_detalhe_cliente.dart';
 import '../apresentacao/telas/importar_csv/tela_importar_csv.dart';
 import '../apresentacao/telas/login/tela_login.dart';
+import '../apresentacao/telas/perfil/tela_perfil.dart';
 import '../apresentacao/telas/principal/tela_principal.dart';
 import '../apresentacao/telas/registrar_contato/tela_registrar_contato.dart';
 import '../provedores/provedor_autenticacao.dart';
@@ -70,6 +72,14 @@ final roteadorProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/cidades',
         builder: (context, state) => const TelaCidades(),
+      ),
+      GoRoute(
+        path: '/configuracoes',
+        builder: (context, state) => const TelaConfiguracoes(),
+      ),
+      GoRoute(
+        path: '/perfil',
+        builder: (context, state) => const TelaPerfil(),
       ),
     ],
     errorBuilder: (context, state) => Scaffold(

@@ -1,5 +1,5 @@
-name: gestao_simples
-description: App para vendedores gerenciarem visitas e contatos com clientes por cidade.
+name: rotacerta
+description: RotaCerta - controle de visitas e clientes por cidade.
 publish_to: 'none'
 
 version: 1.0.0+1

@@ -69,8 +69,21 @@ class Cliente {
   /// Verifica se o cliente foi atendido hoje
   bool get atendidoHoje => atendidoNaData(DateTime.now());
 
-  /// Verifica se o cliente foi atendido em uma data especifica
+  /// Verifica se houve contato concluido em uma data especifica
   bool atendidoNaData(DateTime data) {
+    final dataSemHora = DateTime(data.year, data.month, data.day);
+    return historico.any((r) {
+      final dataRegistro = DateTime(
+        r.dataHora.year,
+        r.dataHora.month,
+        r.dataHora.day,
+      );
+      return dataRegistro == dataSemHora && r.resultado == ResultadoContato.atendeu;
+    });
+  }
+
+  /// Verifica se houve alguma tentativa de contato em uma data
+  bool tentativaNaData(DateTime data) {
     final dataSemHora = DateTime(data.year, data.month, data.day);
     return historico.any((r) {
       final dataRegistro = DateTime(

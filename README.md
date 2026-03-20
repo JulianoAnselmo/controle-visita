@@ -1,78 +1,47 @@
-📱 RotaCerta — Gestão de Visitas e Roteiro Comercial
+📱 RotaCerta — Gestao de Visitas e Roteiro Comercial
 
-Sistema mobile desenvolvido para vendedores de campo que precisam organizar sua rotina de visitas, garantir frequência de atendimento aos clientes e acompanhar sua produtividade diária — mesmo sem conexão com a internet.
+Sistema mobile desenvolvido para vendedores de campo que precisam organizar sua rotina de visitas, garantir frequencia de atendimento aos clientes e acompanhar sua produtividade diaria mesmo sem conexao com a internet.
 
-🚀 Problema que resolve
+Problema que resolve
 
-Vendedores que atuam em múltiplas cidades e atendem clientes presencialmente ou via WhatsApp frequentemente perdem controle sobre:
+Vendedores que atuam em multiplas cidades e atendem clientes presencialmente ou via WhatsApp frequentemente perdem controle sobre:
 
 - quais clientes visitar no dia
-
 - periodicidade de contato
+- pendencias de dias anteriores
+- historico de interacoes
 
-- pendências de dias anteriores
+O RotaCerta resolve isso centralizando toda a rotina comercial em um fluxo simples, rapido e eficiente.
 
-- histórico de interações
+Funcionalidades principais
 
-O RotaCerta resolve isso centralizando toda a rotina comercial em um fluxo simples, rápido e eficiente.
+- Roteiro semanal inteligente (associacao de cidades a dias da semana)
+- Tela Meu Dia com pendentes e atendidos
+- Check rapido de atendimento (presencial, WhatsApp ou ligacao)
+- Alerta de pendencias anteriores
+- Cadastro completo de clientes
+- Historico de interacoes
+- Acoes rapidas (WhatsApp, telefone, Maps)
+- Importacao via CSV
+- Offline-first
+- Notificacoes diarias
+- Multiusuario com autenticacao
 
-✅ Funcionalidades principais
-
-📅 Roteiro semanal inteligente
-Associação de cidades a dias da semana para organizar automaticamente os atendimentos
-
-📍 Tela "Meu Dia"
-Lista de clientes do dia com separação entre pendentes e atendidos
-
-✔️ Check rápido de atendimento
-Marcação com um toque (presencial, WhatsApp ou ligação)
-
-🚨 Alerta de pendências
-Notificação visual de clientes não atendidos em dias anteriores
-
-👤 Cadastro completo de clientes
-Informações como cidade, contato, endereço, tipo de atendimento e periodicidade
-
-📊 Histórico de interações
-Timeline detalhada com data, tipo de contato e resultado
-
-⚡ Ações rápidas
-Integração direta com WhatsApp, telefone e navegação (Maps)
-
-📥 Importação via CSV
-Cadastro em lote a partir de planilhas
-
-📶 Offline-first
-Funciona totalmente offline com sincronização automática ao reconectar
-
-🔔 Notificações diárias
-Lembretes personalizados com pendências do dia
-
-👥 Multiusuário
-Dados isolados por vendedor com autenticação segura
-
-🧱 Arquitetura e Tecnologias
+Arquitetura e tecnologias
 
 - Flutter (Android)
+- SQLite / Drift
+- Firebase Auth
+- Cloud Firestore
+- SharedPreferences
 
-- SQLite / Drift (armazenamento local offline)
+Objetivo do projeto
 
-- Firebase Auth (autenticação)
+Criar uma solucao simples, rapida e confiavel para aumentar a disciplina comercial e garantir que nenhum cliente fique sem atendimento dentro da periodicidade definida.
 
-- Cloud Firestore (sincronização e backup)
-
-- SharedPreferences (configurações locais)
-
-🎯 Objetivo do projeto
-
-Criar uma solução simples, rápida e confiável para aumentar a disciplina comercial e garantir que nenhum cliente fique sem atendimento dentro da periodicidade definida.
-
-💡 Diferenciais
+Diferenciais
 
 - Foco total em produtividade no dia a dia
-
-- Interface simples e orientada à ação
-
+- Interface simples e orientada a acao
 - Funciona 100% offline
-
 - Pensado para uso real em campo

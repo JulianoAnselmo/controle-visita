@@ -1,7 +1,5 @@
-import 'dart:convert';
 import 'dart:async';
 
-import 'package:csv/csv.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -25,6 +23,7 @@ class EstadoClientes extends ChangeNotifier {
       _clientes
         ..clear()
         ..addAll(lista);
+      _sincronizarCidadesComClientes();
       notifyListeners();
     });
   }
@@ -33,6 +32,7 @@ class EstadoClientes extends ChangeNotifier {
   void recarregarCidades() {
     _cidadesCadastradas.clear();
     _cidadesCadastradas.addAll(_preferencias.obterCidades());
+    _mesclarCidadesDosClientes();
     _ordenarCidadesCadastradas();
     notifyListeners();
   }
@@ -45,6 +45,7 @@ class EstadoClientes extends ChangeNotifier {
   String? _cidadeSelecionada;
   String _busca = '';
 
+  List<Cliente> get clientes => List.unmodifiable(_clientes);
   List<String> get cidadesCadastradas => List.unmodifiable(_cidadesCadastradas);
 
   List<String> get cidadesDisponiveis {
@@ -153,7 +154,7 @@ class EstadoClientes extends ChangeNotifier {
 
     final registrosDoDia = cliente.historico.where((r) {
       final dataRegistro = DateTime(r.dataHora.year, r.dataHora.month, r.dataHora.day);
-      return dataRegistro == dataSemHora;
+      return dataRegistro == dataSemHora && r.resultado == ResultadoContato.atendeu;
     }).toList();
 
     for (final registro in registrosDoDia) {
@@ -243,22 +244,33 @@ class EstadoClientes extends ChangeNotifier {
     return agora.add(Duration(days: melhorDelta == 0 ? 7 : melhorDelta));
   }
 
-  Future<int> importarCsv(List<int> bytes) async {
-    final conteudo = utf8.decode(bytes);
-    final linhas = const CsvToListConverter().convert(conteudo);
-    if (linhas.isEmpty) return 0;
+  Future<ResultadoImportacao> importarCsvBytes(
+      List<List<String>> linhas) async {
+    if (linhas.length <= 1) {
+      return const ResultadoImportacao(importados: 0, ignorados: 0);
+    }
 
     int inseridos = 0;
+    int ignorados = 0;
+
     for (int i = 1; i < linhas.length; i++) {
       final linha = linhas[i];
-      if (linha.length < 4) continue;
+      if (linha.length < 4) {
+        ignorados++;
+        continue;
+      }
 
-      final nome = linha[0].toString();
-      final cidade = linha[1].toString();
-      final whatsapp = linha[2].toString();
-      final periodicidade = linha[3].toString();
-      final endereco = linha.length > 4 ? linha[4].toString() : null;
-      final telefone = linha.length > 5 ? linha[5].toString() : null;
+      final nome = linha[0].toString().trim();
+      final cidade = linha[1].toString().trim();
+      final whatsapp = linha[2].toString().trim();
+      final periodicidade = linha[3].toString().trim();
+      final endereco = linha.length > 4 ? linha[4].toString().trim() : null;
+      final telefone = linha.length > 5 ? linha[5].toString().trim() : null;
+
+      if (nome.isEmpty || cidade.isEmpty) {
+        ignorados++;
+        continue;
+      }
 
       final cliente = Cliente(
         id: const Uuid().v4(),
@@ -269,7 +281,7 @@ class EstadoClientes extends ChangeNotifier {
         telefone: telefone?.isEmpty ?? true ? null : telefone,
         tipoAtendimento: TipoAtendimento.whatsapp,
         periodicidadeTipo: TipoPeriodicidade.dias,
-        periodicidadeValor: periodicidade,
+        periodicidadeValor: periodicidade.isEmpty ? '7' : periodicidade,
         proximoContato: DateTime.now().add(const Duration(days: 7)),
         historico: [],
       );
@@ -278,7 +290,7 @@ class EstadoClientes extends ChangeNotifier {
       inseridos++;
     }
 
-    return inseridos;
+    return ResultadoImportacao(importados: inseridos, ignorados: ignorados);
   }
 
   @override
@@ -290,4 +302,34 @@ class EstadoClientes extends ChangeNotifier {
   void _ordenarCidadesCadastradas() {
     _cidadesCadastradas.sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
   }
+
+  void _mesclarCidadesDosClientes() {
+    var alterado = false;
+
+    for (final cliente in _clientes) {
+      final existe = _cidadesCadastradas.any(
+        (cidade) => cidade.toLowerCase() == cliente.cidade.toLowerCase(),
+      );
+      if (!existe) {
+        _cidadesCadastradas.add(cliente.cidade);
+        alterado = true;
+      }
+    }
+
+    if (alterado) {
+      _ordenarCidadesCadastradas();
+      unawaited(_preferencias.salvarCidades(_cidadesCadastradas));
+    }
+  }
+
+  void _sincronizarCidadesComClientes() {
+    _mesclarCidadesDosClientes();
+  }
+}
+
+class ResultadoImportacao {
+  const ResultadoImportacao({required this.importados, required this.ignorados});
+
+  final int importados;
+  final int ignorados;
 }

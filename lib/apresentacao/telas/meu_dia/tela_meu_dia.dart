@@ -3,10 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../componentes/cabecalho_secao.dart';
+import '../../componentes/menu_conta_appbar.dart';
 import '../../componentes/cartao_cliente.dart';
 import '../../../dominio/entidades/agenda_semanal.dart';
 import '../../../dominio/entidades/cliente.dart';
-import '../../../dominio/entidades/registro_contato.dart';
 import '../../../nucleo/tema/tema_app.dart';
 import '../../../provedores/provedor_agenda.dart';
 import '../../../provedores/provedor_clientes.dart';
@@ -58,7 +59,7 @@ class _TelaMeuDiaState extends ConsumerState<TelaMeuDia> {
     // Clientes das cidades do dia
     final todosClientesDoDia = cidadesDoDia.isEmpty
         ? <Cliente>[]
-        : estado.clientesFiltrados
+        : estado.clientes
             .where((c) => cidadesDoDia
                 .any((cd) => cd.toLowerCase() == c.cidade.toLowerCase()))
             .toList();
@@ -78,6 +79,12 @@ class _TelaMeuDiaState extends ConsumerState<TelaMeuDia> {
         if (cmp != 0) return cmp;
         return a.nome.toLowerCase().compareTo(b.nome.toLowerCase());
       });
+    final tentativasSemConclusao = pendentes
+        .where((c) => c.tentativaNaData(_dataSelecionada))
+        .toList();
+    final pendentesSemTentativa = pendentes
+        .where((c) => !c.tentativaNaData(_dataSelecionada))
+        .toList();
     final atendidos = todosClientesDoDia
         .where((c) => c.atendidoNaData(_dataSelecionada))
         .toList()
@@ -90,6 +97,7 @@ class _TelaMeuDiaState extends ConsumerState<TelaMeuDia> {
       appBar: AppBar(
         title: const Text('Meu dia'),
         elevation: 0,
+        actions: const [MenuContaAppBar()],
       ),
       body: Column(
         children: [
@@ -124,30 +132,49 @@ class _TelaMeuDiaState extends ConsumerState<TelaMeuDia> {
                       _HeroCard(
                         total: todosClientesDoDia.length,
                         atendidosCount: atendidos.length,
+                        tentativasCount: tentativasSemConclusao.length,
                         ehPassado: _dataSelecionada.isBefore(DateTime(
                           DateTime.now().year,
                           DateTime.now().month,
                           DateTime.now().day,
                         )),
                       ),
+                      _ResumoDia(
+                        pendentes: pendentesSemTentativa.length,
+                        tentativas: tentativasSemConclusao.length,
+                        atendidos: atendidos.length,
+                      ),
+
+                      const SizedBox(height: 4),
 
                       // Pendentes
-                      if (pendentes.isNotEmpty) ...[
-                        _TituloSecao(
+                      if (pendentesSemTentativa.isNotEmpty) ...[
+                        CabecalhoSecao(
                           titulo: 'Pendentes',
-                          quantidade: pendentes.length,
+                          total: pendentesSemTentativa.length,
                           cor: TemaApp.hojeColor,
                         ),
-                        ...pendentes.map((cliente) => _buildCartao(
+                        ...pendentesSemTentativa.map((cliente) => _buildCartao(
+                            context, ref, cliente,
+                            mostrarCheck: true)),
+                      ],
+
+                      if (tentativasSemConclusao.isNotEmpty) ...[
+                        CabecalhoSecao(
+                          titulo: 'Tentativas sem conclusao',
+                          total: tentativasSemConclusao.length,
+                          cor: Colors.orange,
+                        ),
+                        ...tentativasSemConclusao.map((cliente) => _buildCartao(
                             context, ref, cliente,
                             mostrarCheck: true)),
                       ],
 
                       // Atendidos
                       if (atendidos.isNotEmpty) ...[
-                        _TituloSecao(
-                          titulo: 'Atendidos',
-                          quantidade: atendidos.length,
+                        CabecalhoSecao(
+                          titulo: 'Concluidos',
+                          total: atendidos.length,
                           cor: TemaApp.emDia,
                         ),
                         ...atendidos.map((cliente) => _buildCartao(
@@ -184,7 +211,7 @@ class _TelaMeuDiaState extends ConsumerState<TelaMeuDia> {
       final cidades = agenda.cidadesDoDia(dia);
       if (cidades.isEmpty) continue;
 
-      final clientesDoDia = estado.clientesFiltrados.where((c) =>
+      final clientesDoDia = estado.clientes.where((c) =>
           cidades.any((cd) => cd.toLowerCase() == c.cidade.toLowerCase()));
 
       final pendentes =
@@ -301,8 +328,13 @@ class _NavegacaoDias extends StatelessWidget {
     final dataFormatada = DateFormat('dd/MM').format(data);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-      color: TemaApp.primaria.withOpacity(0.05),
+      margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey.withOpacity(0.12)),
+      ),
       child: Column(
         children: [
           Row(
@@ -375,14 +407,15 @@ class _NavegacaoDias extends StatelessWidget {
           if (!ehHoje)
             Padding(
               padding: const EdgeInsets.only(top: 2),
-              child: TextButton(
+              child: TextButton.icon(
                 onPressed: onHoje,
                 style: TextButton.styleFrom(
                   minimumSize: const Size(0, 28),
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
                 ),
-                child: const Text(
+                icon: const Icon(Icons.today, size: 16),
+                label: const Text(
                   'Voltar para hoje',
                   style: TextStyle(fontSize: 12),
                 ),
@@ -471,11 +504,13 @@ class _HeroCard extends StatelessWidget {
   const _HeroCard({
     required this.total,
     required this.atendidosCount,
+    required this.tentativasCount,
     required this.ehPassado,
   });
 
   final int total;
   final int atendidosCount;
+  final int tentativasCount;
   final bool ehPassado;
 
   @override
@@ -517,13 +552,27 @@ class _HeroCard extends StatelessWidget {
           Text(
             completo
                 ? 'Todos atendidos!'
-                : '$atendidosCount de $total ($faltam restantes)',
+                : '$atendidosCount de $total concluido(s)',
             style: const TextStyle(
               color: Colors.white,
               fontSize: 18,
               fontWeight: FontWeight.w700,
             ),
           ),
+          if (!completo)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                tentativasCount > 0
+                    ? '$faltam pendentes, $tentativasCount com tentativa'
+                    : '$faltam pendentes para concluir o dia',
+                style: TextStyle(
+                  color: Colors.white.withOpacity(0.9),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
           const SizedBox(height: 8),
           ClipRRect(
             borderRadius: BorderRadius.circular(6),
@@ -541,51 +590,79 @@ class _HeroCard extends StatelessWidget {
 }
 
 // --- Titulo de secao ---
-class _TituloSecao extends StatelessWidget {
-  const _TituloSecao({
-    required this.titulo,
-    required this.quantidade,
+
+class _ResumoDia extends StatelessWidget {
+  const _ResumoDia({
+    required this.pendentes,
+    required this.tentativas,
+    required this.atendidos,
+  });
+
+  final int pendentes;
+  final int tentativas;
+  final int atendidos;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(12, 6, 12, 4),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey.withOpacity(0.12)),
+      ),
+      child: Row(
+        children: [
+          _ResumoItem(
+            rotulo: 'Pendentes',
+            valor: pendentes,
+            cor: TemaApp.hojeColor,
+          ),
+          _ResumoItem(
+            rotulo: 'Tentativas',
+            valor: tentativas,
+            cor: Colors.orange,
+          ),
+          _ResumoItem(
+            rotulo: 'Concluidos',
+            valor: atendidos,
+            cor: TemaApp.emDia,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ResumoItem extends StatelessWidget {
+  const _ResumoItem({
+    required this.rotulo,
+    required this.valor,
     required this.cor,
   });
 
-  final String titulo;
-  final int quantidade;
+  final String rotulo;
+  final int valor;
   final Color cor;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 10, 20, 4),
-      child: Row(
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 4,
-            height: 16,
-            decoration: BoxDecoration(
-              color: cor,
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-          const SizedBox(width: 8),
           Text(
-            titulo,
-            style: TextStyle(
-              fontWeight: FontWeight.w700,
-              fontSize: 13,
-              color: Colors.grey[800],
-            ),
+            rotulo,
+            style: TextStyle(fontSize: 11, color: Colors.grey[600]),
           ),
-          const SizedBox(width: 6),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-            decoration: BoxDecoration(
-              color: cor.withOpacity(0.12),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              '$quantidade',
-              style: TextStyle(
-                  fontSize: 11, fontWeight: FontWeight.w700, color: cor),
+          const SizedBox(height: 4),
+          Text(
+            '$valor',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: cor,
             ),
           ),
         ],
@@ -627,6 +704,14 @@ class _EstadoVazio extends StatelessWidget {
               ),
               textAlign: TextAlign.center,
             ),
+            if (cidadesDoDia.isEmpty) ...[
+              const SizedBox(height: 6),
+              Text(
+                'Ajuste o roteiro semanal nas configuracoes',
+                style: TextStyle(fontSize: 12, color: Colors.grey[500]),
+                textAlign: TextAlign.center,
+              ),
+            ],
           ],
         ),
       ),

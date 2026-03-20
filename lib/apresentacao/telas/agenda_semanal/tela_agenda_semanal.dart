@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../componentes/menu_conta_appbar.dart';
 import '../../../dominio/entidades/agenda_semanal.dart';
 import '../../../nucleo/tema/tema_app.dart';
 import '../../../provedores/provedor_agenda.dart';
@@ -20,6 +21,7 @@ class TelaAgendaSemanal extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Roteiro semanal'),
         elevation: 0,
+        actions: const [MenuContaAppBar()],
       ),
       body: cidades.isEmpty
           ? Center(
@@ -36,8 +38,8 @@ class TelaAgendaSemanal extends ConsumerWidget {
                           TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
                     ),
                     const SizedBox(height: 6),
-                    Text(
-                      'Acesse Config > Gerenciar cidades',
+                     Text(
+                      'Acesse o menu > Configuracoes > Gerenciar cidades',
                       style: TextStyle(fontSize: 13, color: Colors.grey[500]),
                     ),
                   ],
@@ -55,7 +57,7 @@ class TelaAgendaSemanal extends ConsumerWidget {
                 // Conta clientes do dia
                 final totalClientes = cidadesDoDia.isEmpty
                     ? 0
-                    : estado.clientesFiltrados
+                    : estado.clientes
                         .where((c) => cidadesDoDia.any((cd) =>
                             cd.toLowerCase() == c.cidade.toLowerCase()))
                         .length;
