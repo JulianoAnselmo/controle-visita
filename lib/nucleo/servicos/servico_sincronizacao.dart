@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -65,7 +63,9 @@ class ServicoSincronizacao {
           .doc(cliente.id)
           .set({
         'id': cliente.id,
-        'nome': cliente.nome,
+        'razaoSocial': cliente.razaoSocial,
+        'nomeFantasia': cliente.nomeFantasia,
+        'cnpj': cliente.cnpj,
         'cidade': cliente.cidade,
         'whatsapp': cliente.whatsapp,
         'telefone': cliente.telefone,
@@ -194,7 +194,11 @@ class ServicoSincronizacao {
 
     return Cliente(
       id: (dados['id'] as String?) ?? '',
-      nome: dados['nome'] as String,
+      razaoSocial:
+          (dados['razaoSocial'] as String?) ?? (dados['nome'] as String?) ?? '',
+      nomeFantasia:
+          (dados['nomeFantasia'] as String?) ?? (dados['nome'] as String?) ?? '',
+      cnpj: (dados['cnpj'] as String?) ?? '',
       cidade: dados['cidade'] as String,
       whatsapp: dados['whatsapp'] as String,
       telefone: dados['telefone'] as String?,

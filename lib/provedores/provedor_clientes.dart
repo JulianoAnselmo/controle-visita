@@ -64,7 +64,7 @@ class EstadoClientes extends ChangeNotifier {
     final cidade = cidadeSelecionada;
     return _clientes.where((cliente) {
       final okCidade = cidade == null || cliente.cidade == cidade;
-      final okBusca = _busca.isEmpty || cliente.nome.toLowerCase().contains(_busca);
+      final okBusca = _busca.isEmpty || cliente.combinaBusca(_busca);
       return okCidade && okBusca;
     }).toList();
   }
@@ -198,7 +198,9 @@ class EstadoClientes extends ChangeNotifier {
     await _repositorio.salvarCliente(
       Cliente(
         id: cliente.id,
-        nome: cliente.nome,
+        razaoSocial: cliente.razaoSocial,
+        nomeFantasia: cliente.nomeFantasia,
+        cnpj: cliente.cnpj,
         cidade: cliente.cidade,
         whatsapp: cliente.whatsapp,
         telefone: cliente.telefone,
@@ -255,26 +257,30 @@ class EstadoClientes extends ChangeNotifier {
 
     for (int i = 1; i < linhas.length; i++) {
       final linha = linhas[i];
-      if (linha.length < 4) {
+      if (linha.length < 6) {
         ignorados++;
         continue;
       }
 
-      final nome = linha[0].toString().trim();
-      final cidade = linha[1].toString().trim();
-      final whatsapp = linha[2].toString().trim();
-      final periodicidade = linha[3].toString().trim();
-      final endereco = linha.length > 4 ? linha[4].toString().trim() : null;
-      final telefone = linha.length > 5 ? linha[5].toString().trim() : null;
+      final razaoSocial = linha[0].toString().trim();
+      final nomeFantasia = linha[1].toString().trim();
+      final cnpj = linha[2].toString().trim();
+      final cidade = linha[3].toString().trim();
+      final whatsapp = linha[4].toString().trim();
+      final periodicidade = linha[5].toString().trim();
+      final endereco = linha.length > 6 ? linha[6].toString().trim() : null;
+      final telefone = linha.length > 7 ? linha[7].toString().trim() : null;
 
-      if (nome.isEmpty || cidade.isEmpty) {
+      if (razaoSocial.isEmpty || nomeFantasia.isEmpty || cidade.isEmpty) {
         ignorados++;
         continue;
       }
 
       final cliente = Cliente(
         id: const Uuid().v4(),
-        nome: nome,
+        razaoSocial: razaoSocial,
+        nomeFantasia: nomeFantasia,
+        cnpj: cnpj,
         cidade: cidade,
         whatsapp: whatsapp,
         endereco: endereco?.isEmpty ?? true ? null : endereco,

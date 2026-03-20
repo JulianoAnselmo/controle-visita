@@ -7,6 +7,7 @@ import 'firebase_options.dart';
 import 'nucleo/provedores/provedor_streams.dart';
 import 'nucleo/roteador.dart';
 import 'nucleo/servicos/servico_notificacao.dart';
+import 'nucleo/servicos/servico_dados_demo.dart';
 import 'nucleo/servicos/servico_preferencias.dart';
 import 'nucleo/servicos/servico_sincronizacao.dart';
 import 'nucleo/tema/tema_app.dart';
@@ -34,6 +35,9 @@ final inicializacaoProvider = FutureProvider<bool>((ref) async {
   final notificacao = ref.read(servicoNotificacaoProvider);
   await notificacao.inicializar();
   await notificacao.solicitarPermissoes();
+
+  // Garante perfil do usuario para recursos administrativos
+  await ref.read(servicoDadosDemoProvider).garantirPerfilUsuarioAtual();
 
   return true;
 });
@@ -88,6 +92,7 @@ class _AppCarregado extends ConsumerWidget {
     // Sincronizar ao logar
     ref.listen<EstadoAutenticacao>(provedorAutenticacao, (anterior, atual) {
       if (atual.estaLogado) {
+        ref.read(servicoDadosDemoProvider).garantirPerfilUsuarioAtual();
         ref.read(servicoSincronizacaoProvider).sincronizar();
       }
     });

@@ -80,4 +80,8 @@ class RepositorioLembretes {
     await (_banco.delete(_banco.lembretesTable)..where((t) => t.id.equals(id)))
         .go();
   }
+
+  Future<void> limparTudo() async {
+    await _banco.delete(_banco.lembretesTable).go();
+  }
 }

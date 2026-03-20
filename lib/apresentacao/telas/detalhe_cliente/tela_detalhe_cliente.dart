@@ -63,7 +63,7 @@ class TelaDetalheCliente extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(cliente.nome),
+        title: Text(cliente.nomeExibicao),
         elevation: 0,
         actions: [
           IconButton(
@@ -105,11 +105,19 @@ class TelaDetalheCliente extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              cliente.nome,
+                              cliente.nomeExibicao,
                               style: const TextStyle(
                                   fontSize: 18, fontWeight: FontWeight.w700),
                             ),
                             const SizedBox(height: 2),
+                            if (cliente.razaoSocial != cliente.nomeExibicao) ...[
+                              Text(
+                                cliente.razaoSocial,
+                                style: TextStyle(
+                                    fontSize: 12, color: Colors.grey[500]),
+                              ),
+                              const SizedBox(height: 2),
+                            ],
                             Text(
                               '${cliente.cidade} - ${cliente.tipoAtendimentoRotulo}',
                               style: TextStyle(
@@ -153,6 +161,25 @@ class TelaDetalheCliente extends ConsumerWidget {
                       ],
                     ),
                   ],
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _InfoResumoCliente(
+                      rotulo: 'CNPJ',
+                      valor: cliente.cnpj.isEmpty ? '-' : cliente.cnpj,
+                      icone: Icons.badge_outlined,
+                      cor: Colors.indigo,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -283,7 +310,7 @@ class TelaDetalheCliente extends ConsumerWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Excluir cliente'),
-        content: Text('Deseja excluir "${cliente.nome}"? Todos os registros serao perdidos.'),
+        content: Text('Deseja excluir "${cliente.nomeExibicao}"? Todos os registros serao perdidos.'),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         actions: [
           TextButton(
@@ -619,7 +646,9 @@ class _TelaNovoCliente extends StatefulWidget {
 
 class _TelaNovoClienteState extends State<_TelaNovoCliente> {
   final _formKey = GlobalKey<FormState>();
-  final _nomeController = TextEditingController();
+  final _razaoSocialController = TextEditingController();
+  final _nomeFantasiaController = TextEditingController();
+  final _cnpjController = TextEditingController();
   final _cidadeController = TextEditingController();
   final _whatsappController = TextEditingController();
   final _telefoneController = TextEditingController();
@@ -630,7 +659,9 @@ class _TelaNovoClienteState extends State<_TelaNovoCliente> {
 
   @override
   void dispose() {
-    _nomeController.dispose();
+    _razaoSocialController.dispose();
+    _nomeFantasiaController.dispose();
+    _cnpjController.dispose();
     _cidadeController.dispose();
     _whatsappController.dispose();
     _telefoneController.dispose();
@@ -648,7 +679,9 @@ class _TelaNovoClienteState extends State<_TelaNovoCliente> {
     await widget.estado.adicionarCliente(
       Cliente(
         id: const Uuid().v4(),
-        nome: _nomeController.text.trim(),
+        razaoSocial: _razaoSocialController.text.trim(),
+        nomeFantasia: _nomeFantasiaController.text.trim(),
+        cnpj: _cnpjController.text.trim(),
         cidade: cidade,
         whatsapp: _whatsappController.text.trim(),
         telefone: _telefoneController.text.trim().isEmpty
@@ -685,13 +718,44 @@ class _TelaNovoClienteState extends State<_TelaNovoCliente> {
               icone: Icons.person_outline,
               children: [
                 TextFormField(
-                  controller: _nomeController,
+                  controller: _razaoSocialController,
                   decoration: const InputDecoration(
-                    labelText: 'Nome',
+                    labelText: 'Razao social',
                     prefixIcon: Icon(Icons.badge_outlined),
                   ),
                   validator: (valor) {
-                    if (valor == null || valor.isEmpty) return 'Informe o nome';
+                    if (valor == null || valor.isEmpty) {
+                      return 'Informe a razao social';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _nomeFantasiaController,
+                  decoration: const InputDecoration(
+                    labelText: 'Nome fantasia',
+                    prefixIcon: Icon(Icons.storefront_outlined),
+                  ),
+                  validator: (valor) {
+                    if (valor == null || valor.isEmpty) {
+                      return 'Informe o nome fantasia';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _cnpjController,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    labelText: 'CNPJ',
+                    prefixIcon: Icon(Icons.numbers_outlined),
+                  ),
+                  validator: (valor) {
+                    if (valor == null || valor.trim().isEmpty) {
+                      return 'Informe o CNPJ';
+                    }
                     return null;
                   },
                 ),
@@ -854,7 +918,9 @@ class _TelaEditarCliente extends StatefulWidget {
 
 class _TelaEditarClienteState extends State<_TelaEditarCliente> {
   final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _nomeController;
+  late final TextEditingController _razaoSocialController;
+  late final TextEditingController _nomeFantasiaController;
+  late final TextEditingController _cnpjController;
   late final TextEditingController _cidadeController;
   late final TextEditingController _whatsappController;
   late final TextEditingController _telefoneController;
@@ -865,7 +931,11 @@ class _TelaEditarClienteState extends State<_TelaEditarCliente> {
   @override
   void initState() {
     super.initState();
-    _nomeController = TextEditingController(text: widget.cliente.nome);
+    _razaoSocialController =
+        TextEditingController(text: widget.cliente.razaoSocial);
+    _nomeFantasiaController =
+        TextEditingController(text: widget.cliente.nomeFantasia);
+    _cnpjController = TextEditingController(text: widget.cliente.cnpj);
     _cidadeController = TextEditingController(text: widget.cliente.cidade);
     _whatsappController = TextEditingController(text: widget.cliente.whatsapp);
     _telefoneController =
@@ -879,7 +949,9 @@ class _TelaEditarClienteState extends State<_TelaEditarCliente> {
 
   @override
   void dispose() {
-    _nomeController.dispose();
+    _razaoSocialController.dispose();
+    _nomeFantasiaController.dispose();
+    _cnpjController.dispose();
     _cidadeController.dispose();
     _whatsappController.dispose();
     _telefoneController.dispose();
@@ -897,7 +969,9 @@ class _TelaEditarClienteState extends State<_TelaEditarCliente> {
     await widget.estado.atualizarCliente(
       Cliente(
         id: widget.cliente.id,
-        nome: _nomeController.text.trim(),
+        razaoSocial: _razaoSocialController.text.trim(),
+        nomeFantasia: _nomeFantasiaController.text.trim(),
+        cnpj: _cnpjController.text.trim(),
         cidade: cidade,
         whatsapp: _whatsappController.text.trim(),
         telefone: _telefoneController.text.trim().isEmpty
@@ -931,13 +1005,38 @@ class _TelaEditarClienteState extends State<_TelaEditarCliente> {
               icone: Icons.person_outline,
               children: [
                 TextFormField(
-                  controller: _nomeController,
+                  controller: _razaoSocialController,
                   decoration: const InputDecoration(
-                    labelText: 'Nome',
+                    labelText: 'Razao social',
                     prefixIcon: Icon(Icons.badge_outlined),
                   ),
                   validator: (v) =>
-                      v == null || v.isEmpty ? 'Informe o nome' : null,
+                      v == null || v.isEmpty ? 'Informe a razao social' : null,
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _nomeFantasiaController,
+                  decoration: const InputDecoration(
+                    labelText: 'Nome fantasia',
+                    prefixIcon: Icon(Icons.storefront_outlined),
+                  ),
+                  validator: (v) =>
+                      v == null || v.isEmpty ? 'Informe o nome fantasia' : null,
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _cnpjController,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    labelText: 'CNPJ',
+                    prefixIcon: Icon(Icons.numbers_outlined),
+                  ),
+                  validator: (valor) {
+                    if (valor == null || valor.trim().isEmpty) {
+                      return 'Informe o CNPJ';
+                    }
+                    return null;
+                  },
                 ),
                 const SizedBox(height: 12),
                 TextFormField(

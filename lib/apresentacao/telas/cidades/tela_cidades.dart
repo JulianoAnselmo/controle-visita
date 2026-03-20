@@ -271,7 +271,7 @@ class _CartaoCidade extends StatelessWidget {
                     ),
                   ),
                   title: Text(
-                    cliente.nome,
+                    cliente.nomeFantasia,
                     style: const TextStyle(fontSize: 14),
                   ),
                   subtitle: Text(

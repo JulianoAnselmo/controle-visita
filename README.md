@@ -45,3 +45,13 @@ Diferenciais
 - Interface simples e orientada a acao
 - Funciona 100% offline
 - Pensado para uso real em campo
+
+Configuracao de administrador (dados demo)
+
+Para habilitar a tela administrativa de populacao de dados demo sem expor emails/UIDs no codigo:
+
+- Crie o documento `configuracoes/admins/usuarios/{uid}` no Firestore para cada usuario administrador.
+- O `{uid}` deve ser o UID real do usuario no Firebase Auth.
+- O documento pode conter qualquer campo (ex.: `ativo: true`), pois a verificacao usa apenas a existencia.
+
+Isso remove a necessidade de manter dados pessoais hardcoded no app e nas regras.

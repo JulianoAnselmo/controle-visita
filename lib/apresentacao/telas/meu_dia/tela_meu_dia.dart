@@ -77,7 +77,9 @@ class _TelaMeuDiaState extends ConsumerState<TelaMeuDia> {
         final cmp = (ordemStatus[a.status] ?? 2)
             .compareTo(ordemStatus[b.status] ?? 2);
         if (cmp != 0) return cmp;
-        return a.nome.toLowerCase().compareTo(b.nome.toLowerCase());
+        return a.nomeFantasia
+            .toLowerCase()
+            .compareTo(b.nomeFantasia.toLowerCase());
       });
     final tentativasSemConclusao = pendentes
         .where((c) => c.tentativaNaData(_dataSelecionada))
@@ -88,7 +90,9 @@ class _TelaMeuDiaState extends ConsumerState<TelaMeuDia> {
     final atendidos = todosClientesDoDia
         .where((c) => c.atendidoNaData(_dataSelecionada))
         .toList()
-      ..sort((a, b) => a.nome.toLowerCase().compareTo(b.nome.toLowerCase()));
+      ..sort((a, b) => a.nomeFantasia
+          .toLowerCase()
+          .compareTo(b.nomeFantasia.toLowerCase()));
 
     // Verificar dias anteriores com pendencias (ultimos 7 dias)
     final diasComPendencias = _calcularDiasComPendencias(agenda, estado);
@@ -252,7 +256,7 @@ class _TelaMeuDiaState extends ConsumerState<TelaMeuDia> {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('${cliente.nome} marcado como atendido'),
+              content: Text('${cliente.nomeFantasia} marcado como atendido'),
               duration: const Duration(seconds: 2),
             ),
           );
@@ -266,7 +270,7 @@ class _TelaMeuDiaState extends ConsumerState<TelaMeuDia> {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('${cliente.nome} - nao respondeu'),
+              content: Text('${cliente.nomeFantasia} - nao respondeu'),
               duration: const Duration(seconds: 2),
             ),
           );
@@ -280,7 +284,7 @@ class _TelaMeuDiaState extends ConsumerState<TelaMeuDia> {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('${cliente.nome} - desmarcado'),
+              content: Text('${cliente.nomeFantasia} - desmarcado'),
               duration: const Duration(seconds: 2),
             ),
           );

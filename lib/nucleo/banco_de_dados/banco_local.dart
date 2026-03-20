@@ -10,7 +10,9 @@ part 'banco_local.g.dart';
 
 class ClientesTable extends Table {
   TextColumn get id => text()();
-  TextColumn get nome => text()();
+  TextColumn get razaoSocial => text()();
+  TextColumn get nomeFantasia => text()();
+  TextColumn get cnpj => text()();
   TextColumn get cidade => text()();
   TextColumn get whatsapp => text()();
   TextColumn get telefone => text().nullable()();
@@ -60,7 +62,7 @@ class BancoLocal extends _$BancoLocal {
   BancoLocal() : super(_abrirConexao());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -74,6 +76,20 @@ class BancoLocal extends _$BancoLocal {
           }
           if (from < 3) {
             await migrator.createTable(lembretesTable);
+          }
+          if (from < 4) {
+            await customStatement(
+              'ALTER TABLE clientes_table ADD COLUMN razao_social TEXT NOT NULL DEFAULT ""',
+            );
+            await customStatement(
+              'ALTER TABLE clientes_table ADD COLUMN nome_fantasia TEXT NOT NULL DEFAULT ""',
+            );
+            await customStatement(
+              'ALTER TABLE clientes_table ADD COLUMN cnpj TEXT NOT NULL DEFAULT ""',
+            );
+            await customStatement(
+              'UPDATE clientes_table SET razao_social = nome, nome_fantasia = nome, cnpj = ""',
+            );
           }
         },
         beforeOpen: (details) async {

@@ -96,7 +96,7 @@ class _TelaImportarCsvState extends ConsumerState<TelaImportarCsv> {
             ),
             const SizedBox(height: 6),
             Text(
-              'Colunas esperadas: Nome, Cidade, WhatsApp, Periodicidade, Endereco (opcional), Telefone (opcional).',
+              'Colunas esperadas: Razao Social, Nome Fantasia, CNPJ, Cidade, WhatsApp, Periodicidade, Endereco (opcional), Telefone (opcional).',
               style: TextStyle(fontSize: 12, color: Colors.grey[600]),
             ),
             const SizedBox(height: 16),

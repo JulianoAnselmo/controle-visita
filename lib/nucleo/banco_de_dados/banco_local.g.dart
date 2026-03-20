@@ -14,10 +14,22 @@ class $ClientesTableTable extends ClientesTable
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
       'id', aliasedName, false,
       type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _nomeMeta = const VerificationMeta('nome');
+  static const VerificationMeta _razaoSocialMeta =
+      const VerificationMeta('razaoSocial');
   @override
-  late final GeneratedColumn<String> nome = GeneratedColumn<String>(
-      'nome', aliasedName, false,
+  late final GeneratedColumn<String> razaoSocial = GeneratedColumn<String>(
+      'razao_social', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _nomeFantasiaMeta =
+      const VerificationMeta('nomeFantasia');
+  @override
+  late final GeneratedColumn<String> nomeFantasia = GeneratedColumn<String>(
+      'nome_fantasia', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _cnpjMeta = const VerificationMeta('cnpj');
+  @override
+  late final GeneratedColumn<String> cnpj = GeneratedColumn<String>(
+      'cnpj', aliasedName, false,
       type: DriftSqlType.string, requiredDuringInsert: true);
   static const VerificationMeta _cidadeMeta = const VerificationMeta('cidade');
   @override
@@ -94,7 +106,9 @@ class $ClientesTableTable extends ClientesTable
   @override
   List<GeneratedColumn> get $columns => [
         id,
-        nome,
+        razaoSocial,
+        nomeFantasia,
+        cnpj,
         cidade,
         whatsapp,
         telefone,
@@ -122,11 +136,27 @@ class $ClientesTableTable extends ClientesTable
     } else if (isInserting) {
       context.missing(_idMeta);
     }
-    if (data.containsKey('nome')) {
+    if (data.containsKey('razao_social')) {
       context.handle(
-          _nomeMeta, nome.isAcceptableOrUnknown(data['nome']!, _nomeMeta));
+          _razaoSocialMeta,
+          razaoSocial.isAcceptableOrUnknown(
+              data['razao_social']!, _razaoSocialMeta));
     } else if (isInserting) {
-      context.missing(_nomeMeta);
+      context.missing(_razaoSocialMeta);
+    }
+    if (data.containsKey('nome_fantasia')) {
+      context.handle(
+          _nomeFantasiaMeta,
+          nomeFantasia.isAcceptableOrUnknown(
+              data['nome_fantasia']!, _nomeFantasiaMeta));
+    } else if (isInserting) {
+      context.missing(_nomeFantasiaMeta);
+    }
+    if (data.containsKey('cnpj')) {
+      context.handle(
+          _cnpjMeta, cnpj.isAcceptableOrUnknown(data['cnpj']!, _cnpjMeta));
+    } else if (isInserting) {
+      context.missing(_cnpjMeta);
     }
     if (data.containsKey('cidade')) {
       context.handle(_cidadeMeta,
@@ -209,8 +239,12 @@ class $ClientesTableTable extends ClientesTable
     return ClientesTableData(
       id: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      nome: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}nome'])!,
+      razaoSocial: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}razao_social'])!,
+      nomeFantasia: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}nome_fantasia'])!,
+      cnpj: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}cnpj'])!,
       cidade: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}cidade'])!,
       whatsapp: attachedDatabase.typeMapping
@@ -245,7 +279,9 @@ class $ClientesTableTable extends ClientesTable
 class ClientesTableData extends DataClass
     implements Insertable<ClientesTableData> {
   final String id;
-  final String nome;
+  final String razaoSocial;
+  final String nomeFantasia;
+  final String cnpj;
   final String cidade;
   final String whatsapp;
   final String? telefone;
@@ -259,7 +295,9 @@ class ClientesTableData extends DataClass
   final bool sincronizado;
   const ClientesTableData(
       {required this.id,
-      required this.nome,
+      required this.razaoSocial,
+      required this.nomeFantasia,
+      required this.cnpj,
       required this.cidade,
       required this.whatsapp,
       this.telefone,
@@ -275,7 +313,9 @@ class ClientesTableData extends DataClass
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
-    map['nome'] = Variable<String>(nome);
+    map['razao_social'] = Variable<String>(razaoSocial);
+    map['nome_fantasia'] = Variable<String>(nomeFantasia);
+    map['cnpj'] = Variable<String>(cnpj);
     map['cidade'] = Variable<String>(cidade);
     map['whatsapp'] = Variable<String>(whatsapp);
     if (!nullToAbsent || telefone != null) {
@@ -297,7 +337,9 @@ class ClientesTableData extends DataClass
   ClientesTableCompanion toCompanion(bool nullToAbsent) {
     return ClientesTableCompanion(
       id: Value(id),
-      nome: Value(nome),
+      razaoSocial: Value(razaoSocial),
+      nomeFantasia: Value(nomeFantasia),
+      cnpj: Value(cnpj),
       cidade: Value(cidade),
       whatsapp: Value(whatsapp),
       telefone: telefone == null && nullToAbsent
@@ -321,7 +363,9 @@ class ClientesTableData extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return ClientesTableData(
       id: serializer.fromJson<String>(json['id']),
-      nome: serializer.fromJson<String>(json['nome']),
+      razaoSocial: serializer.fromJson<String>(json['razaoSocial']),
+      nomeFantasia: serializer.fromJson<String>(json['nomeFantasia']),
+      cnpj: serializer.fromJson<String>(json['cnpj']),
       cidade: serializer.fromJson<String>(json['cidade']),
       whatsapp: serializer.fromJson<String>(json['whatsapp']),
       telefone: serializer.fromJson<String?>(json['telefone']),
@@ -341,7 +385,9 @@ class ClientesTableData extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
-      'nome': serializer.toJson<String>(nome),
+      'razaoSocial': serializer.toJson<String>(razaoSocial),
+      'nomeFantasia': serializer.toJson<String>(nomeFantasia),
+      'cnpj': serializer.toJson<String>(cnpj),
       'cidade': serializer.toJson<String>(cidade),
       'whatsapp': serializer.toJson<String>(whatsapp),
       'telefone': serializer.toJson<String?>(telefone),
@@ -358,7 +404,9 @@ class ClientesTableData extends DataClass
 
   ClientesTableData copyWith(
           {String? id,
-          String? nome,
+          String? razaoSocial,
+          String? nomeFantasia,
+          String? cnpj,
           String? cidade,
           String? whatsapp,
           Value<String?> telefone = const Value.absent(),
@@ -372,7 +420,9 @@ class ClientesTableData extends DataClass
           bool? sincronizado}) =>
       ClientesTableData(
         id: id ?? this.id,
-        nome: nome ?? this.nome,
+        razaoSocial: razaoSocial ?? this.razaoSocial,
+        nomeFantasia: nomeFantasia ?? this.nomeFantasia,
+        cnpj: cnpj ?? this.cnpj,
         cidade: cidade ?? this.cidade,
         whatsapp: whatsapp ?? this.whatsapp,
         telefone: telefone.present ? telefone.value : this.telefone,
@@ -388,7 +438,12 @@ class ClientesTableData extends DataClass
   ClientesTableData copyWithCompanion(ClientesTableCompanion data) {
     return ClientesTableData(
       id: data.id.present ? data.id.value : this.id,
-      nome: data.nome.present ? data.nome.value : this.nome,
+      razaoSocial:
+          data.razaoSocial.present ? data.razaoSocial.value : this.razaoSocial,
+      nomeFantasia: data.nomeFantasia.present
+          ? data.nomeFantasia.value
+          : this.nomeFantasia,
+      cnpj: data.cnpj.present ? data.cnpj.value : this.cnpj,
       cidade: data.cidade.present ? data.cidade.value : this.cidade,
       whatsapp: data.whatsapp.present ? data.whatsapp.value : this.whatsapp,
       telefone: data.telefone.present ? data.telefone.value : this.telefone,
@@ -419,7 +474,9 @@ class ClientesTableData extends DataClass
   String toString() {
     return (StringBuffer('ClientesTableData(')
           ..write('id: $id, ')
-          ..write('nome: $nome, ')
+          ..write('razaoSocial: $razaoSocial, ')
+          ..write('nomeFantasia: $nomeFantasia, ')
+          ..write('cnpj: $cnpj, ')
           ..write('cidade: $cidade, ')
           ..write('whatsapp: $whatsapp, ')
           ..write('telefone: $telefone, ')
@@ -438,7 +495,9 @@ class ClientesTableData extends DataClass
   @override
   int get hashCode => Object.hash(
       id,
-      nome,
+      razaoSocial,
+      nomeFantasia,
+      cnpj,
       cidade,
       whatsapp,
       telefone,
@@ -455,7 +514,9 @@ class ClientesTableData extends DataClass
       identical(this, other) ||
       (other is ClientesTableData &&
           other.id == this.id &&
-          other.nome == this.nome &&
+          other.razaoSocial == this.razaoSocial &&
+          other.nomeFantasia == this.nomeFantasia &&
+          other.cnpj == this.cnpj &&
           other.cidade == this.cidade &&
           other.whatsapp == this.whatsapp &&
           other.telefone == this.telefone &&
@@ -471,7 +532,9 @@ class ClientesTableData extends DataClass
 
 class ClientesTableCompanion extends UpdateCompanion<ClientesTableData> {
   final Value<String> id;
-  final Value<String> nome;
+  final Value<String> razaoSocial;
+  final Value<String> nomeFantasia;
+  final Value<String> cnpj;
   final Value<String> cidade;
   final Value<String> whatsapp;
   final Value<String?> telefone;
@@ -486,7 +549,9 @@ class ClientesTableCompanion extends UpdateCompanion<ClientesTableData> {
   final Value<int> rowid;
   const ClientesTableCompanion({
     this.id = const Value.absent(),
-    this.nome = const Value.absent(),
+    this.razaoSocial = const Value.absent(),
+    this.nomeFantasia = const Value.absent(),
+    this.cnpj = const Value.absent(),
     this.cidade = const Value.absent(),
     this.whatsapp = const Value.absent(),
     this.telefone = const Value.absent(),
@@ -502,7 +567,9 @@ class ClientesTableCompanion extends UpdateCompanion<ClientesTableData> {
   });
   ClientesTableCompanion.insert({
     required String id,
-    required String nome,
+    required String razaoSocial,
+    required String nomeFantasia,
+    required String cnpj,
     required String cidade,
     required String whatsapp,
     this.telefone = const Value.absent(),
@@ -516,7 +583,9 @@ class ClientesTableCompanion extends UpdateCompanion<ClientesTableData> {
     this.sincronizado = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
-        nome = Value(nome),
+        razaoSocial = Value(razaoSocial),
+        nomeFantasia = Value(nomeFantasia),
+        cnpj = Value(cnpj),
         cidade = Value(cidade),
         whatsapp = Value(whatsapp),
         tipoAtendimento = Value(tipoAtendimento),
@@ -526,7 +595,9 @@ class ClientesTableCompanion extends UpdateCompanion<ClientesTableData> {
         atualizadoEm = Value(atualizadoEm);
   static Insertable<ClientesTableData> custom({
     Expression<String>? id,
-    Expression<String>? nome,
+    Expression<String>? razaoSocial,
+    Expression<String>? nomeFantasia,
+    Expression<String>? cnpj,
     Expression<String>? cidade,
     Expression<String>? whatsapp,
     Expression<String>? telefone,
@@ -542,7 +613,9 @@ class ClientesTableCompanion extends UpdateCompanion<ClientesTableData> {
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
-      if (nome != null) 'nome': nome,
+      if (razaoSocial != null) 'razao_social': razaoSocial,
+      if (nomeFantasia != null) 'nome_fantasia': nomeFantasia,
+      if (cnpj != null) 'cnpj': cnpj,
       if (cidade != null) 'cidade': cidade,
       if (whatsapp != null) 'whatsapp': whatsapp,
       if (telefone != null) 'telefone': telefone,
@@ -560,7 +633,9 @@ class ClientesTableCompanion extends UpdateCompanion<ClientesTableData> {
 
   ClientesTableCompanion copyWith(
       {Value<String>? id,
-      Value<String>? nome,
+      Value<String>? razaoSocial,
+      Value<String>? nomeFantasia,
+      Value<String>? cnpj,
       Value<String>? cidade,
       Value<String>? whatsapp,
       Value<String?>? telefone,
@@ -575,7 +650,9 @@ class ClientesTableCompanion extends UpdateCompanion<ClientesTableData> {
       Value<int>? rowid}) {
     return ClientesTableCompanion(
       id: id ?? this.id,
-      nome: nome ?? this.nome,
+      razaoSocial: razaoSocial ?? this.razaoSocial,
+      nomeFantasia: nomeFantasia ?? this.nomeFantasia,
+      cnpj: cnpj ?? this.cnpj,
       cidade: cidade ?? this.cidade,
       whatsapp: whatsapp ?? this.whatsapp,
       telefone: telefone ?? this.telefone,
@@ -597,8 +674,14 @@ class ClientesTableCompanion extends UpdateCompanion<ClientesTableData> {
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
-    if (nome.present) {
-      map['nome'] = Variable<String>(nome.value);
+    if (razaoSocial.present) {
+      map['razao_social'] = Variable<String>(razaoSocial.value);
+    }
+    if (nomeFantasia.present) {
+      map['nome_fantasia'] = Variable<String>(nomeFantasia.value);
+    }
+    if (cnpj.present) {
+      map['cnpj'] = Variable<String>(cnpj.value);
     }
     if (cidade.present) {
       map['cidade'] = Variable<String>(cidade.value);
@@ -643,7 +726,9 @@ class ClientesTableCompanion extends UpdateCompanion<ClientesTableData> {
   String toString() {
     return (StringBuffer('ClientesTableCompanion(')
           ..write('id: $id, ')
-          ..write('nome: $nome, ')
+          ..write('razaoSocial: $razaoSocial, ')
+          ..write('nomeFantasia: $nomeFantasia, ')
+          ..write('cnpj: $cnpj, ')
           ..write('cidade: $cidade, ')
           ..write('whatsapp: $whatsapp, ')
           ..write('telefone: $telefone, ')
@@ -1560,7 +1645,9 @@ abstract class _$BancoLocal extends GeneratedDatabase {
 typedef $$ClientesTableTableCreateCompanionBuilder = ClientesTableCompanion
     Function({
   required String id,
-  required String nome,
+  required String razaoSocial,
+  required String nomeFantasia,
+  required String cnpj,
   required String cidade,
   required String whatsapp,
   Value<String?> telefone,
@@ -1577,7 +1664,9 @@ typedef $$ClientesTableTableCreateCompanionBuilder = ClientesTableCompanion
 typedef $$ClientesTableTableUpdateCompanionBuilder = ClientesTableCompanion
     Function({
   Value<String> id,
-  Value<String> nome,
+  Value<String> razaoSocial,
+  Value<String> nomeFantasia,
+  Value<String> cnpj,
   Value<String> cidade,
   Value<String> whatsapp,
   Value<String?> telefone,
@@ -1604,8 +1693,14 @@ class $$ClientesTableTableFilterComposer
   ColumnFilters<String> get id => $composableBuilder(
       column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get nome => $composableBuilder(
-      column: $table.nome, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get razaoSocial => $composableBuilder(
+      column: $table.razaoSocial, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get nomeFantasia => $composableBuilder(
+      column: $table.nomeFantasia, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get cnpj => $composableBuilder(
+      column: $table.cnpj, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get cidade => $composableBuilder(
       column: $table.cidade, builder: (column) => ColumnFilters(column));
@@ -1657,8 +1752,15 @@ class $$ClientesTableTableOrderingComposer
   ColumnOrderings<String> get id => $composableBuilder(
       column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get nome => $composableBuilder(
-      column: $table.nome, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get razaoSocial => $composableBuilder(
+      column: $table.razaoSocial, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get nomeFantasia => $composableBuilder(
+      column: $table.nomeFantasia,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get cnpj => $composableBuilder(
+      column: $table.cnpj, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<String> get cidade => $composableBuilder(
       column: $table.cidade, builder: (column) => ColumnOrderings(column));
@@ -1712,8 +1814,14 @@ class $$ClientesTableTableAnnotationComposer
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get nome =>
-      $composableBuilder(column: $table.nome, builder: (column) => column);
+  GeneratedColumn<String> get razaoSocial => $composableBuilder(
+      column: $table.razaoSocial, builder: (column) => column);
+
+  GeneratedColumn<String> get nomeFantasia => $composableBuilder(
+      column: $table.nomeFantasia, builder: (column) => column);
+
+  GeneratedColumn<String> get cnpj =>
+      $composableBuilder(column: $table.cnpj, builder: (column) => column);
 
   GeneratedColumn<String> get cidade =>
       $composableBuilder(column: $table.cidade, builder: (column) => column);
@@ -1776,7 +1884,9 @@ class $$ClientesTableTableTableManager extends RootTableManager<
               $$ClientesTableTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
             Value<String> id = const Value.absent(),
-            Value<String> nome = const Value.absent(),
+            Value<String> razaoSocial = const Value.absent(),
+            Value<String> nomeFantasia = const Value.absent(),
+            Value<String> cnpj = const Value.absent(),
             Value<String> cidade = const Value.absent(),
             Value<String> whatsapp = const Value.absent(),
             Value<String?> telefone = const Value.absent(),
@@ -1792,7 +1902,9 @@ class $$ClientesTableTableTableManager extends RootTableManager<
           }) =>
               ClientesTableCompanion(
             id: id,
-            nome: nome,
+            razaoSocial: razaoSocial,
+            nomeFantasia: nomeFantasia,
+            cnpj: cnpj,
             cidade: cidade,
             whatsapp: whatsapp,
             telefone: telefone,
@@ -1808,7 +1920,9 @@ class $$ClientesTableTableTableManager extends RootTableManager<
           ),
           createCompanionCallback: ({
             required String id,
-            required String nome,
+            required String razaoSocial,
+            required String nomeFantasia,
+            required String cnpj,
             required String cidade,
             required String whatsapp,
             Value<String?> telefone = const Value.absent(),
@@ -1824,7 +1938,9 @@ class $$ClientesTableTableTableManager extends RootTableManager<
           }) =>
               ClientesTableCompanion.insert(
             id: id,
-            nome: nome,
+            razaoSocial: razaoSocial,
+            nomeFantasia: nomeFantasia,
+            cnpj: cnpj,
             cidade: cidade,
             whatsapp: whatsapp,
             telefone: telefone,

@@ -9,7 +9,9 @@ enum StatusContato { atrasado, hoje, emDia }
 class Cliente {
   Cliente({
     required this.id,
-    required this.nome,
+    required this.razaoSocial,
+    required this.nomeFantasia,
+    required this.cnpj,
     required this.cidade,
     required this.whatsapp,
     required this.tipoAtendimento,
@@ -22,7 +24,9 @@ class Cliente {
   });
 
   final String id;
-  final String nome;
+  final String razaoSocial;
+  final String nomeFantasia;
+  final String cnpj;
   final String cidade;
   final String whatsapp;
   final String? telefone;
@@ -32,6 +36,16 @@ class Cliente {
   final String periodicidadeValor;
   final DateTime proximoContato;
   final List<RegistroContato> historico;
+
+  String get nomeExibicao =>
+      nomeFantasia.trim().isEmpty ? razaoSocial : nomeFantasia;
+
+  bool combinaBusca(String termo) {
+    final alvo = termo.trim().toLowerCase();
+    if (alvo.isEmpty) return true;
+    return razaoSocial.toLowerCase().contains(alvo) ||
+        nomeFantasia.toLowerCase().contains(alvo);
+  }
 
   StatusContato get status {
     final hoje = DateTime.now();

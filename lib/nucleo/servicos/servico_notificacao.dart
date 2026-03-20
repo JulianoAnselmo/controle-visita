@@ -87,6 +87,11 @@ class ServicoNotificacao {
     await _plugin.cancel(_idNotificacaoParaLembrete(idLembrete));
   }
 
+  Future<void> cancelarTodas() async {
+    if (!_inicializado) await inicializar();
+    await _plugin.cancelAll();
+  }
+
   Future<void> agendarNotificacaoDiaria({
     required int atrasados,
     required int hoje,

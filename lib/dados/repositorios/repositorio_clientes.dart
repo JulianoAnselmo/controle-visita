@@ -19,7 +19,7 @@ class RepositorioClientes {
 
   Stream<List<Cliente>> observarClientes() {
     final queryClientes = (_banco.select(_banco.clientesTable)
-          ..orderBy([(t) => OrderingTerm.asc(t.nome)]))
+          ..orderBy([(t) => OrderingTerm.asc(t.nomeFantasia)]))
         .watch();
     final queryRegistros = (_banco.select(_banco.registrosTable)
           ..orderBy([(t) => OrderingTerm.desc(t.dataHora)]))
@@ -51,7 +51,9 @@ class RepositorioClientes {
         final clientes = linhasClientes.map((linha) {
           return Cliente(
             id: linha.id,
-            nome: linha.nome,
+            razaoSocial: linha.razaoSocial,
+            nomeFantasia: linha.nomeFantasia,
+            cnpj: linha.cnpj,
             cidade: linha.cidade,
             whatsapp: linha.whatsapp,
             telefone: linha.telefone,
@@ -98,7 +100,9 @@ class RepositorioClientes {
     await _banco.into(_banco.clientesTable).insertOnConflictUpdate(
           ClientesTableCompanion.insert(
             id: cliente.id,
-            nome: cliente.nome,
+            razaoSocial: cliente.razaoSocial,
+            nomeFantasia: cliente.nomeFantasia,
+            cnpj: cliente.cnpj,
             cidade: cliente.cidade,
             whatsapp: cliente.whatsapp,
             telefone: Value(cliente.telefone),
@@ -154,6 +158,13 @@ class RepositorioClientes {
     await (_banco.delete(_banco.clientesTable)
           ..where((t) => t.id.equals(id)))
         .go();
+  }
+
+  Future<void> limparTudo() async {
+    await _banco.transaction(() async {
+      await _banco.delete(_banco.registrosTable).go();
+      await _banco.delete(_banco.clientesTable).go();
+    });
   }
 
   Future<void> atualizarSincronizadoCliente(String id, bool valor) async {

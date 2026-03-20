@@ -38,7 +38,7 @@ class _TelaClientesState extends ConsumerState<TelaClientes> {
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
             child: TextField(
               decoration: InputDecoration(
-                hintText: 'Buscar por nome...',
+                hintText: 'Buscar por razao social ou nome fantasia...',
                 prefixIcon: const Icon(Icons.search, size: 20),
                 isDense: true,
                 contentPadding:
@@ -103,7 +103,7 @@ class _TelaClientesState extends ConsumerState<TelaClientes> {
                   itemBuilder: (context) => const [
                     PopupMenuItem(
                       value: _OrdenacaoClientes.nome,
-                      child: Text('Ordenar por nome'),
+                      child: Text('Ordenar por nome fantasia'),
                     ),
                     PopupMenuItem(
                       value: _OrdenacaoClientes.proximoContato,
@@ -186,7 +186,8 @@ class _TelaClientesState extends ConsumerState<TelaClientes> {
 
     switch (_ordenacao) {
       case _OrdenacaoClientes.nome:
-        filtrados.sort((a, b) => a.nome.toLowerCase().compareTo(b.nome.toLowerCase()));
+        filtrados.sort((a, b) =>
+            a.nomeFantasia.toLowerCase().compareTo(b.nomeFantasia.toLowerCase()));
       case _OrdenacaoClientes.proximoContato:
         filtrados.sort((a, b) => a.proximoContato.compareTo(b.proximoContato));
       case _OrdenacaoClientes.status:
@@ -198,7 +199,9 @@ class _TelaClientesState extends ConsumerState<TelaClientes> {
         filtrados.sort((a, b) {
           final cmp = (ordem[a.status] ?? 99).compareTo(ordem[b.status] ?? 99);
           if (cmp != 0) return cmp;
-          return a.nome.toLowerCase().compareTo(b.nome.toLowerCase());
+          return a.nomeFantasia
+              .toLowerCase()
+              .compareTo(b.nomeFantasia.toLowerCase());
         });
     }
 
@@ -207,7 +210,7 @@ class _TelaClientesState extends ConsumerState<TelaClientes> {
 
   String get _rotuloOrdenacao {
     return switch (_ordenacao) {
-      _OrdenacaoClientes.nome => 'Nome',
+      _OrdenacaoClientes.nome => 'Fantasia',
       _OrdenacaoClientes.proximoContato => 'Proximo',
       _OrdenacaoClientes.status => 'Status',
     };

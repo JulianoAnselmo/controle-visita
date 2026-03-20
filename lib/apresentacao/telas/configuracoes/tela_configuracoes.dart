@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../nucleo/servicos/servico_dados_demo.dart';
 import '../../../nucleo/tema/tema_app.dart';
 import '../../../nucleo/servicos/servico_preferencias.dart';
 
@@ -13,10 +14,24 @@ class TelaConfiguracoes extends ConsumerStatefulWidget {
 }
 
 class _TelaConfiguracoesState extends ConsumerState<TelaConfiguracoes> {
+  bool _ehMaster = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _carregarPermissaoAdmin();
+  }
+
+  Future<void> _carregarPermissaoAdmin() async {
+    final permitido =
+        await ref.read(servicoDadosDemoProvider).usuarioAtualEhMaster();
+    if (!mounted) return;
+    setState(() => _ehMaster = permitido);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final horario =
-        ref.watch(servicoPreferenciasProvider).obterHorarioNotificacao();
+    final horario = ref.watch(servicoPreferenciasProvider).obterHorarioNotificacao();
 
     return Scaffold(
       appBar: AppBar(title: const Text('Configuracoes'), elevation: 0),
@@ -47,6 +62,13 @@ class _TelaConfiguracoesState extends ConsumerState<TelaConfiguracoes> {
             subtitulo: 'Importar clientes de planilha',
             onTap: () => context.push('/importar-csv'),
           ),
+          if (_ehMaster)
+            _ItemConfig(
+              icone: Icons.admin_panel_settings_outlined,
+              titulo: 'Admin - dados demo',
+              subtitulo: 'Popular base de outro usuario por email',
+              onTap: () => context.push('/admin/demo'),
+            ),
 
           const SizedBox(height: 8),
 
@@ -90,6 +112,7 @@ class _TelaConfiguracoesState extends ConsumerState<TelaConfiguracoes> {
       setState(() {});
     }
   }
+
 }
 
 // --- Titulo de secao ---

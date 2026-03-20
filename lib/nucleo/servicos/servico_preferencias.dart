@@ -72,4 +72,11 @@ class ServicoPreferencias {
         .map((v) => v.cidade)
         .toList();
   }
+
+  Future<void> limparDadosOperacionais() async {
+    final prefs = await _obterPrefs();
+    await prefs.remove(_chaveCidades);
+    await prefs.remove(_chaveAgendaSemanal);
+    await prefs.remove(_chaveHorarioNotificacao);
+  }
 }

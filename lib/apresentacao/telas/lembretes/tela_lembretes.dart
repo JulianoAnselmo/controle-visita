@@ -65,7 +65,7 @@ class TelaLembretes extends ConsumerWidget {
                     final cliente = clientes.obterPorId(lembrete.idCliente);
                     return _CardLembrete(
                       lembrete: lembrete,
-                      nomeCliente: cliente?.nome ?? 'Cliente removido',
+                      nomeCliente: cliente?.nomeFantasia ?? 'Cliente removido',
                       atrasado: true,
                       onConclusao: (valor) => ref
                           .read(provedorLembretes)
@@ -95,7 +95,7 @@ class TelaLembretes extends ConsumerWidget {
                     final cliente = clientes.obterPorId(lembrete.idCliente);
                     return _CardLembrete(
                       lembrete: lembrete,
-                      nomeCliente: cliente?.nome ?? 'Cliente removido',
+                      nomeCliente: cliente?.nomeFantasia ?? 'Cliente removido',
                       atrasado: false,
                       onConclusao: (valor) => ref
                           .read(provedorLembretes)
@@ -126,7 +126,7 @@ class TelaLembretes extends ConsumerWidget {
                     final cliente = clientes.obterPorId(lembrete.idCliente);
                     return _CardLembrete(
                       lembrete: lembrete,
-                      nomeCliente: cliente?.nome ?? 'Cliente removido',
+                      nomeCliente: cliente?.nomeFantasia ?? 'Cliente removido',
                       atrasado: false,
                       onConclusao: (valor) => ref
                           .read(provedorLembretes)
@@ -297,7 +297,7 @@ class _NovoLembreteBottomSheetState
                   prefixIcon: Icon(Icons.person_outline),
                   suffixIcon: Icon(Icons.search),
                 ),
-                child: Text(_clienteSelecionado.nome),
+                child: Text(_clienteSelecionado.nomeFantasia),
               ),
             ),
             const SizedBox(height: 10),
@@ -461,7 +461,8 @@ class _BuscaClienteSheetState extends State<_BuscaClienteSheet> {
                 final termo = _buscaCtrl.text.trim().toLowerCase();
                 final filtrados = widget.clientes.where((cliente) {
                   if (termo.isEmpty) return true;
-                  return cliente.nome.toLowerCase().contains(termo);
+                  return cliente.razaoSocial.toLowerCase().contains(termo) ||
+                      cliente.nomeFantasia.toLowerCase().contains(termo);
                 }).toList();
 
                 if (filtrados.isEmpty) {
@@ -487,7 +488,7 @@ class _BuscaClienteSheetState extends State<_BuscaClienteSheet> {
                             ? Icons.radio_button_checked
                             : Icons.radio_button_off,
                       ),
-                      title: Text(cliente.nome),
+                      title: Text(cliente.nomeFantasia),
                       subtitle: Text(cliente.cidade),
                       onTap: () => Navigator.pop(context, cliente),
                     );

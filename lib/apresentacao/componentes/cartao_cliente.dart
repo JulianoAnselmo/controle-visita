@@ -88,12 +88,17 @@ class CartaoCliente extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      cliente.nome,
+                      cliente.nomeFantasia,
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 16,
                         color: jaAtendido ? Colors.grey[500] : Colors.grey[850],
                       ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      cliente.razaoSocial,
+                      style: TextStyle(fontSize: 11, color: Colors.grey[500]),
                     ),
                     const SizedBox(height: 2),
                     Row(
@@ -257,7 +262,7 @@ class CartaoCliente extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  cliente.nome,
+                  cliente.nomeFantasia,
                   style: const TextStyle(
                       fontSize: 17, fontWeight: FontWeight.w700),
                 ),
